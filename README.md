@@ -130,6 +130,87 @@ ao PostgreSQL. As credenciais de produção, incluindo `TELEGRAM_TOKEN` e
 processo; não devem ser incluídas no Git. O `.env.example` documenta apenas
 variáveis de integração Nylas e não substitui a configuração operacional.
 
+## Guia do Operador / Usuário do Sistema
+
+O ARCTURUS reúne leituras de nível do rio, chuva observada ou prevista,
+indicadores de tendência e resultados de modelos. Use o dashboard e o boletim
+como apoio para acompanhar essas informações; confira sempre o horário da
+última atualização e a fonte indicada antes de interpretar qualquer valor.
+
+- **NORMAL, ATENÇÃO, ALERTA e EXTREMO** são estados operacionais usados pelos
+  componentes para resumir condições observadas. As regras e a cadência podem
+  variar entre o monitor e o boletim; consulte também a tendência, a cota e a
+  chuva, em vez de interpretar o rótulo isoladamente.
+- **Sem dados, indisponível ou desatualizado** significa que não há base
+  confiável para concluir que a situação está normal. Verifique a hora da
+  leitura, a conexão com o PostgreSQL, os coletores e os logs antes de agir.
+- **`qc = VALIDO`** indica que uma leitura passou pelas verificações de
+  qualidade dos dados. Não é uma confirmação de segurança hidrológica nem um
+  alerta oficial.
+- **Resultados de sombra, simulações e análises históricas** servem para
+  comparação e calibração. Não substituem o estado do fluxo operacional nem
+  devem ser apresentados como previsões oficiais.
+
+Para a checagem básica do código, rode a suíte offline descrita em
+[Como Validar em 5 Minutos](#como-validar-em-5-minutos). Para a operação local,
+o dashboard e os coletores precisam do ambiente Python e do PostgreSQL
+configurados; o boletim também precisa das credenciais de Telegram no ambiente
+do processo. Não use um envio normal do boletim como teste: ele pode publicar
+uma mensagem no chat configurado.
+
+Em chuva intensa, subida rápida ou indisponibilidade de dados, confirme a
+situação pelos canais oficiais da Defesa Civil e dos órgãos responsáveis. O
+ARCTURUS é uma ferramenta independente de monitoramento e apoio à decisão; não
+substitui alertas, orientações ou decisões das autoridades.
+
+## Fluxo de branches
+
+No inventário desta revisão, a referência é `main`, alinhada a `origin/main`;
+não há branch local ou remota chamada `master`. Trabalhe em uma branch curta
+para cada mudança, mantendo `main` como referência estável:
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c feature/descricao-curta
+# faça a mudança e revise o diff
+.venv/bin/python -m pytest -q
+git status --short
+git diff --check
+```
+
+Antes de integrar, revise o diff e confirme que testes e verificações
+pertinentes passaram. Envie a branch e abra uma revisão antes de incorporá-la
+em `main`; não altere a branch principal, o agendador ou o ambiente de produção
+como parte de uma mudança documental ou experimental. Nunca inclua `.env`,
+logs, bancos, backups ou dados locais no commit. Se `main` ou as branches
+remotas mudarem, confira o estado atual com `git branch -a -vv` antes de
+sincronizar; não crie nem renomeie `master` sem uma decisão explícita do
+projeto.
+
+## Mini-README para Recrutador / Avaliação Técnica
+
+O projeto trata de um problema concreto: acompanhar a dinâmica hidrológica da
+Bacia do Rio Tubarão (SC) a partir de fontes heterogêneas, mantendo visíveis a
+qualidade, a atualidade e a origem dos dados. A solução combina coletores,
+persistência local em PostgreSQL, verificações de qualidade e atualidade,
+visualização em Dash, boletins e avaliações preditivas.
+
+O fluxo operacional e os experimentos são separados deliberadamente: o caminho
+identificado como produção (`v8`) alimenta o processo operacional; modelos e
+comparações em sombra, como `v11c`, registram resultados para avaliação sem
+decidir o boletim humano. Testes automatizados cobrem partes críticas do
+pipeline, da qualidade dos dados, da atualização temporal e da formatação das
+mensagens. A árvore em `src/`, `scripts/`, `tests/` e `docs/` separa
+componentes reutilizáveis, ferramentas auxiliares, validações e evidências.
+
+O trabalho demonstra integração de dados e serviços, automação, persistência,
+controles contra leituras inválidas ou vencidas, testes e documentação de
+limites. Os resultados históricos são evidências de experimentos específicos,
+não uma garantia de desempenho em eventos futuros. O sistema depende da
+disponibilidade e da qualidade das fontes e continua sendo apoio à decisão,
+nunca substituto dos canais oficiais de emergência.
+
 ### Histórico de eventos auditados
 
 Os resultados de eventos abaixo são análises históricas de um conjunto limitado
