@@ -9,7 +9,7 @@ fi
 # --- INICIO DA CHECAGEM DE FRESCOR ---
 # So executa se NAO estivermos em modo de teste
 if [ "${SKIP_STALE_CHECK:-0}" != "1" ]; then
-    LIMITE_MIN=45
+    LIMITE_MIN="${LIMIT_MIN:-45}"
     STATE_FILE="$(dirname "$0")/.last_stale_alert"
     JSON_COTA="$(dirname "$0")/tubarao_saneamento_dados.json"
 
@@ -186,7 +186,15 @@ elif [[ "$ALERTA_CHEIA" == "true" ]]; then
         MOTIVO="$MOTIVO; alerta reforçado por chuva a montante acima de 50 mm/24h"
     fi
 else
-    MOTIVO="alerta de cheia não disparado: requer Vz suavizado acima de 12 cm/h em 2 leituras consecutivas e cota subindo"
+    if [[ "$CHUVA_MONTANTE_24H" == "N/A" ]]; then
+        STATUS="WARN"
+        MOTIVO="chuva a montante 24h indisponivel (N/A); alerta de cheia nao disparado"
+        if [[ -z "$MSG" ]]; then
+            MSG="AVISO ARCTURUS: chuva a montante 24h indisponivel (N/A)."
+        fi
+    else
+        MOTIVO="alerta de cheia não disparado: requer Vz suavizado acima de 12 cm/h em 2 leituras consecutivas e cota subindo"
+    fi
 fi
 log "Vz suavizado (média móvel de 3 leituras): $VZ_SUAVIZADO cm/h."
 log "Cota subindo: $COTA_SUBINDO; alerta extremo confirmado: $ALERTA_EXTREMO; persistente (>3 leituras): $ALERTA_PERSISTENTE."
