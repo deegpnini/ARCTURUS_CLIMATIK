@@ -16,7 +16,10 @@ estacoes = {
 # (O Open-Meteo tem dados históricos de chuva, com latência de ~5 dias)
 dfs = []
 for nome, (lat, lon) in estacoes.items():
-    url = f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date=2026-09-01&end_date=2026-10-30&daily=precipitation_sum&timezone=America%2FSao_Paulo"
+    from datetime import datetime, timedelta
+    data_fim = datetime.now().strftime("%Y-%m-%d")
+    data_inicio = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+    url = f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={data_inicio}&end_date={data_fim}&daily=precipitation_sum&timezone=America%2FSao_Paulo"
     r = requests.get(url)
     data = r.json()
     df = pd.DataFrame({
