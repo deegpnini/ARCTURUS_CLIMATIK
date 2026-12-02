@@ -147,5 +147,25 @@
     "fonte": "Plano de Contingência Tubarão 2024/2025",
     "classificacao": "FLUVIAL",
     "sistema_hidrologico": "Sistema 2 — Calha Fluvial / Remanso"
+  },
+  {
+    "nome": "KM 60 (Curva do Rio Tubarão)",
+    "classificacao": "FLUVIAL",
+    "tipo": "estrangulamento_calha",
+    "zona": "Rural / Margem Esquerda (Montante)",
+    "latitude": -28.4315,
+    "longitude": -49.0895,
+    "gatilho_principal": "Fluxo cinético da descida da serra em curva de estrangulamento da calha (destruição severa em 05/05/2022)",
+    "fonte": "Levantamento Geográfico / Defesa Civil SC (Cheia Maio/2022)"
+  },
+  {
+    "nome": "Passo do Gado",
+    "classificacao": "URBANO",
+    "tipo": "drenagem_e_valas",
+    "zona": "Margem Esquerda / Planície",
+    "latitude": -28.4675,
+    "longitude": -48.9835,
+    "gatilho_principal": "Acúmulo em valas de drenagem na planície baixa e remanso da foz/lagoa",
+    "fonte": "Levantamento Geográfico / Histórico 2019–2022"
   }
 ]

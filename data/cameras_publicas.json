@@ -26,12 +26,14 @@
       "municipio": "Tubarão",
       "regiao_arcturus": "BACIA_TUBARAO",
       "tipo": "cidade",
-      "status": "ATIVA",
+      "status": "INATIVA",
       "validado_em": "2026-11-19T20:21:00-03:00",
       "prioridade": 1,
       "lat": -28.4713,
       "lon": -49.0144,
-      "notas": "Transmissão 24h no centro/área urbana de Tubarão. Contexto visual para chuva e trânsito local."
+      "notas": "Transmissão 24h no centro/área urbana de Tubarão. Contexto visual para chuva e trânsito local.",
+      "motivo_inativacao": "link_youtube_indisponivel_sem_substituto_ativo",
+      "atualizado_em": "2026-11-30T17:03:01-03:00"
     },
     {
       "id": "cam_017",

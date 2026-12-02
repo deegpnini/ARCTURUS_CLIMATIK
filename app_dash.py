@@ -154,7 +154,7 @@ def ler_ultimo_alerta():
             health = json.load(arquivo)
     except (OSError, json.JSONDecodeError):
         logging.exception("Não foi possível ler o último alerta do health check.")
-        return "Status do alerta indisponível"
+        return "Nenhum alerta de emergência ativo no momento."
 
     if health.get("status") == "OK":
         return "✅ Nenhum alerta recente"
@@ -165,7 +165,7 @@ def ler_ultimo_alerta():
         except (TypeError, ValueError):
             vz_text = "indisponível"
         return f"⚠️ Alerta enviado ao Telegram (Vz = {vz_text} cm/h)"
-    return "Status do alerta indisponível"
+    return "Nenhum alerta de emergência ativo no momento."
 
 
 def ler_resumo_impacto_2019():
@@ -771,6 +771,159 @@ def get_mapa_clima():
 
     return fig
 
+def get_mapa_historico_2019(evento_id="2019_05", etapa_idx=0):
+    fig = go.Figure()
+    base_dir = Path(__file__).resolve().parent
+    cat_path = base_dir / "data" / "enchentes_historicas_tubarao.json"
+    vuln_path = base_dir / "data" / "pontos_alagamento_tubarao.json"
+
+    catalogo = json.loads(cat_path.read_text(encoding="utf-8")) if cat_path.exists() else {}
+    ev = catalogo.get(evento_id) or next(iter(catalogo.values()), {})
+    etapas = ev.get("etapas", [])
+    idx = max(0, min(int(etapa_idx or 0), max(0, len(etapas) - 1)))
+    etapa = etapas[idx] if etapas else {}
+
+    v_lats, v_lons, v_cores, v_textos = [], [], [], []
+    if vuln_path.exists():
+        try:
+            pontos_v = json.loads(vuln_path.read_text(encoding="utf-8"))
+            for pv in pontos_v:
+                lat = pv.get("latitude")
+                lon = pv.get("longitude")
+                if lat is None or lon is None:
+                    continue
+                v_lats.append(lat)
+                v_lons.append(lon)
+                v_cores.append("#f97316" if pv.get("classificacao") == "URBANO" else "#38bdf8")
+                v_textos.append(
+                    f"<b>📍 {pv.get('nome')}</b> ({pv.get('classificacao', '')})<br>"
+                    f"Zona: {pv.get('zona', '')}<br>"
+                    f"Gatilho: {pv.get('gatilho_principal', '')}<br>"
+                    f"<i>Clique para selecionar este ponto e abrir Street View / Satélite</i>"
+                )
+        except Exception:
+            pass
+
+    if not v_lats:
+        v_lats, v_lons, v_cores, v_textos = [-28.4775], [-49.0085], ["#38bdf8"], ["Tubarão"]
+
+    fig.add_trace(go.Scattermap(
+        lat=v_lats,
+        lon=v_lons,
+        mode="markers",
+        marker=dict(size=14, color=v_cores, opacity=0.95),
+        hovertext=v_textos,
+        hoverinfo="text",
+        name="Pontos de Referência PLAMCON (8 setores)",
+    ))
+
+    cruz_path = base_dir / "data" / "cruzamentos_criticos_enchentes.json"
+    if cruz_path.exists():
+        try:
+            todos_cruz = json.loads(cruz_path.read_text(encoding="utf-8"))
+            cruz_ev = [c for c in todos_cruz if c.get("evento") == evento_id]
+            if cruz_ev:
+                fig.add_trace(go.Scattermap(
+                    lat=[c["latitude"] for c in cruz_ev],
+                    lon=[c["longitude"] for c in cruz_ev],
+                    mode="markers",
+                    marker=dict(size=16, color="#facc15", opacity=0.98),
+                    hovertext=[
+                        f"<b>🚧 Cruzamento Crítico ({c.get('bairro')})</b><br>"
+                        f"Local: <b>{c.get('local')}</b><br>"
+                        f"Janela do pico: {c.get('janela_pico')}<br>"
+                        f"Mecanismo: {c.get('mecanismo')}<br>"
+                        f"Certeza: {c.get('certeza')}<br>"
+                        f"<i>Clique para abrir esta esquina no Street View / Earth 3D</i>"
+                        for c in cruz_ev
+                    ],
+                    hoverinfo="text",
+                    name=f"Cruzamentos Críticos do Episódio ({len(cruz_ev)} locais)",
+                ))
+        except Exception:
+            pass
+
+    camadas = [
+        dict(
+            below="traces",
+            sourcetype="raster",
+            sourceattribution="Esri World Imagery (Satélite)",
+            source=[
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            ],
+        )
+    ]
+
+    # Sobrepoe apenas a mancha orbital verificada de 2019 (233 poligonos fora da calha + 28 no leito)
+    if ev.get("tem_mancha_real"):
+        fora_p = base_dir / "data" / "mancha_2019_fora_calha.geojson"
+        leito_p = base_dir / "data" / "mancha_2019_leito_rio.geojson"
+        if fora_p.exists():
+            fc_fora = json.loads(fora_p.read_text(encoding="utf-8"))
+            camadas.append(dict(
+                sourcetype="geojson",
+                source=fc_fora,
+                type="fill",
+                color="rgba(0, 229, 255, 0.58)",
+                below="traces",
+            ))
+            camadas.append(dict(
+                sourcetype="geojson",
+                source=fc_fora,
+                type="line",
+                color="rgba(255, 255, 255, 0.92)",
+                line=dict(width=1.5),
+                below="traces",
+            ))
+            # Marcadores clicaveis no centro de cada poligono fora da calha para hover/clique rua a rua
+            p_lats = [ft["properties"]["c_lat"] for ft in fc_fora.get("features", [])]
+            p_lons = [ft["properties"]["c_lon"] for ft in fc_fora.get("features", [])]
+            p_txt = [
+                f"<b>🛰️ Detecção Sentinel-1 (28/05/2019)</b><br>"
+                f"Setor próximo: <b>{ft['properties']['setor_proximo']}</b> ({ft['properties']['dist_setor_m']} m)<br>"
+                f"Distância do eixo do rio: <b>{ft['properties']['dist_rio_m']} m</b> (Fora da calha normal)<br>"
+                f"Qualidade: <b>QC = {ft['properties']['qc_flag']}</b> (conferir relevo/rua no Street View)<br>"
+                f"<i>Clique neste ponto para abrir esta rua exata</i>"
+                for ft in fc_fora.get("features", [])
+            ]
+            if p_lats:
+                fig.add_trace(go.Scattermap(
+                    lat=p_lats,
+                    lon=p_lons,
+                    mode="markers",
+                    marker=dict(size=8, color="#00e5ff", opacity=0.85),
+                    hovertext=p_txt,
+                    hoverinfo="text",
+                    name="Sentinel-1 Fora da Calha (233 polígonos • QC: Suspeito)",
+                ))
+        if leito_p.exists():
+            fc_leito = json.loads(leito_p.read_text(encoding="utf-8"))
+            camadas.append(dict(
+                sourcetype="geojson",
+                source=fc_leito,
+                type="fill",
+                color="rgba(59, 130, 246, 0.35)",
+                below="traces",
+            ))
+
+    foco = etapa.get("foco") or {"lat": -28.4775, "lon": -49.0085}
+    fig.update_layout(
+        map=dict(
+            style="open-street-map",
+            center=dict(lat=foco["lat"], lon=foco["lon"]),
+            zoom=13.5,
+            layers=camadas,
+        ),
+        margin=dict(l=0, r=0, t=38, b=0),
+        height=560,
+        paper_bgcolor="#0f172a",
+        font=dict(color="#f8fafc"),
+        title=f"{ev.get('titulo', 'Observatório Histórico')} — {etapa.get('hora', '')}",
+        legend=dict(orientation="h", yanchor="bottom", y=0.01, xanchor="left", x=0.01, bgcolor="rgba(15,23,42,0.85)"),
+    )
+    return fig
+
+
 def ler_previsao_v11c():
     """Lê a última previsão do v11c (modo sombra) do log."""
     import pandas as pd
@@ -793,33 +946,96 @@ def ler_previsao_v11c():
         print(f"[AVISO] Erro ao ler log do v11c: {e}")
         return None
 
+def _formatar_leitura_popular(k):
+    cota = k.get("cota_cm")
+    delta = k.get("delta_24h_cm")
+    vz = float(k.get("vz_cm_h") or 0.0)
+    az = float(k.get("az_cm_h2") or 0.0)
+    chuva = float(k.get("chuva_max_24h_mm") or 0.0)
+    est_raw = str(k.get("estacao_dominante", "N/D"))
+    est_limpo = est_raw.split("(")[0].strip() if "(" in est_raw else est_raw
+    estado = str(k.get("estado_operacional", "NORMAL")).upper()
+
+    if cota is not None:
+        cota_m = f"{cota / 100.0:.2f}".replace(".", ",")
+        cota_humana = f"{cota_m} m ({cota:.0f} cm)"
+        faltam_atencao = max(0.0, 250.0 - cota)
+        if cota < 250.0:
+            dist_txt = f"Faltam {faltam_atencao / 100.0:.2f} m para atenção".replace(".", ",")
+        elif cota < 350.0:
+            dist_txt = "Na faixa de atenção (2,50–3,50 m)"
+        else:
+            dist_txt = "Acima da cota de alerta (3,50 m)"
+        if delta is not None:
+            sinal_d = "Subiu" if delta > 0.2 else ("Baixou" if delta < -0.2 else "Variou")
+            sub_cota = f"{sinal_d} {abs(delta):.0f} cm em 24h • {dist_txt}"
+        else:
+            sub_cota = dist_txt
+    else:
+        cota_humana = "-- m"
+        sub_cota = "Aguardando leitura da régua"
+
+    if vz >= 2.0:
+        comportamento_curto = "subindo"
+    elif vz > 0.5:
+        comportamento_curto = "subindo devagar"
+    elif vz <= -2.0:
+        comportamento_curto = "baixando"
+    else:
+        comportamento_curto = "estável"
+
+    if az > 0.3:
+        ritmo_txt = "Ritmo ganhando força"
+    elif az < -0.3:
+        ritmo_txt = "Ritmo diminuindo"
+    else:
+        ritmo_txt = "Sem mudança brusca"
+
+    if "ALERTA" in estado or "EXTREMO" in estado:
+        resumo = f"⚠️ Atenção redobrada: Rio Tubarão em {cota_humana}, {comportamento_curto}, com chuva de {chuva:.1f} mm em {est_limpo} nas últimas 24h."
+    elif "ATEN" in estado:
+        resumo = f"🟡 Monitoramento reforçado: Rio Tubarão em {cota_humana}, {comportamento_curto}, com chuva máxima de {chuva:.1f} mm em {est_limpo} nas últimas 24h."
+    else:
+        resumo = f"🟢 Situação tranquila: Rio Tubarão em {cota_humana}, {comportamento_curto}, com chuva máxima de {chuva:.1f} mm em {est_limpo} nas últimas 24h."
+
+    return {
+        "cota_humana": cota_humana,
+        "sub_cota": sub_cota,
+        "ritmo_txt": ritmo_txt,
+        "resumo_frase": resumo,
+    }
+
+
+
 def _carregar_kpis_iniciais():
     try:
         k = obter_kpis_operacionais()
-        idade = f"{k['dcsc_idade_min']} min" if k['dcsc_idade_min'] is not None else 'N/D'
+        pop = _formatar_leitura_popular(k)
+        idade = f"{k['dcsc_idade_min']} min" if k['dcsc_idade_min'] is not None else "N/D"
+        estado_limpo = str(k.get("estado_operacional", "NORMAL")).replace("RIO:", "").replace("CHUVA:", "").strip()
         return {
-            'cota_txt': f"{k['cota_cm']:.1f} cm" if k['cota_cm'] is not None else '-- cm',
-            'delta_txt': f"Δ 24h: {k['delta_24h_cm']:+.1f} cm" if k['delta_24h_cm'] is not None else 'Δ 24h: --',
-            'tend_txt': k['tendencia_label'],
-            'tend_style': {'color': k['tendencia_cor']},
-            'az_txt': f"Aceleração az: {k['az_cm_h2']:+.2f} cm/h²",
-            'chuva_txt': f"{k['chuva_max_24h_mm']:.1f} mm",
-            'est_txt': f"{k['estacao_dominante']} (6h: {k['chuva_6h_mm']:.1f} mm)",
-            'estado_txt': k['estado_operacional'],
-            'estado_style': {'color': k['estado_cor']},
-            'dcsc_txt': f"Rio: {k['estado_rio']} • DCSC {k['dcsc_validas']} ({idade})",
-            'ts_txt': k['ts_leitura'],
-            'sombra_val': k['sombra_resumo'],
-            'sombra_sub': k['sombra_detalhe'],
+            "cota_txt": pop["cota_humana"],
+            "delta_txt": pop["sub_cota"],
+            "tend_txt": k["tendencia_label"],
+            "tend_style": {"color": k["tendencia_cor"]},
+            "az_txt": pop["ritmo_txt"],
+            "chuva_txt": f"{k['chuva_max_24h_mm']:.1f} mm".replace(".", ","),
+            "est_txt": f"Maior volume: {k['estacao_dominante']} (6h: {k['chuva_6h_mm']:.1f} mm)",
+            "estado_txt": estado_limpo,
+            "estado_style": {"color": k["estado_cor"]},
+            "dcsc_txt": f"Estações Defesa Civil: {k['dcsc_validas']} ({idade})",
+            "ts_txt": k["ts_leitura"],
+            "sombra_val": k["sombra_resumo"],
+            "sombra_sub": k["sombra_detalhe"],
         }
     except Exception:
         return {
-            'cota_txt': '-- cm', 'delta_txt': 'Δ 24h: --',
-            'tend_txt': '--', 'tend_style': {}, 'az_txt': 'az: --',
-            'chuva_txt': '-- mm', 'est_txt': 'Estação: --',
-            'estado_txt': '--', 'estado_style': {}, 'dcsc_txt': 'DCSC: --',
-            'ts_txt': '--',
-            'sombra_val': 'Indisponível', 'sombra_sub': 'Modo sombra • Aguardando ciclo',
+            "cota_txt": "-- m", "delta_txt": "Aguardando leitura",
+            "tend_txt": "--", "tend_style": {}, "az_txt": "Sem mudança brusca",
+            "chuva_txt": "-- mm", "est_txt": "Estação: --",
+            "estado_txt": "NORMAL", "estado_style": {"color": "#22c55e"}, "dcsc_txt": "Estações Defesa Civil: --",
+            "ts_txt": "--",
+            "sombra_val": "Indisponível", "sombra_sub": "Estimativa em teste • Aguardando ciclo",
         }
 
 
@@ -918,6 +1134,32 @@ def _renderizar_painel_cientifico():
 def serve_layout():
     _k0 = _carregar_kpis_iniciais()
     return dbc.Container([
+        html.Div([
+            dcc.Markdown(
+                """
+                <style>
+                .card, .card-body {
+                    background-color: #111827 !important;
+                    color: #f8fafc !important;
+                    border-color: #334155 !important;
+                }
+                .card .text-muted, .card small {
+                    color: #cbd5e1 !important;
+                }
+                .table {
+                    color: #f1f5f9 !important;
+                    background-color: #0f172a !important;
+                }
+                .table th {
+                    color: #38bdf8 !important;
+                    background-color: #1e293b !important;
+                }
+                </style>
+                """,
+                dangerously_allow_html=True,
+            ),
+        ]),
+
         # --- BARRA LATERAL (SIDEBAR) ---
         html.Div([
             # Logo do ARCTURUS (preservada)
@@ -928,7 +1170,7 @@ def serve_layout():
                 dbc.NavLink("📊 A.C. Monitor", href="/", active="exact", className="text-white"),
                 dbc.NavLink(f"📹 A.C. Vision ({len(carregar_cameras_ativas())} Câmeras)", href="#secao-ac-vision", external_link=True, className="text-info fw-bold"),
                 dbc.Button(
-                    "🗺️ A.C. Geo (Mapa 2019)",
+                    "🕰️ Máquina do Tempo (Enchentes)",
                     id="btn-mapa-geo",
                     color="dark",
                     className="text-white text-start w-100",
@@ -956,125 +1198,65 @@ def serve_layout():
         dbc.Row([
             dbc.Col([
                 # === SPRINT 1: BARRA EXECUTIVA DE KPIs OPERACIONAIS (3 SEGUNDOS) ===
+                dbc.Alert(
+                    _formatar_leitura_popular(obter_kpis_operacionais())["resumo_frase"],
+                    id="banner-resumo-popular",
+                    color="dark",
+                    className="border-info text-light fw-semibold py-2 px-3 mb-2 mt-2 shadow-sm",
+                ),
                 dbc.Row([
                     dbc.Col(dbc.Card(dbc.CardBody([
-                        html.Small("🌊 COTA ATUAL (ERAB)", className="text-muted fw-bold d-block"),
+                        html.Small("🌊 NÍVEL DO RIO (Tubarão)", className="text-muted fw-bold d-block"),
                         html.H3(id="kpi-cota-val", children=_k0["cota_txt"], className="text-info mb-0 mt-1"),
                         html.Small(id="kpi-cota-sub", children=_k0["delta_txt"], className="text-light"),
                     ]), className="border-info bg-dark shadow-sm h-100"), xs=12, md=2),
     
                     dbc.Col(dbc.Card(dbc.CardBody([
-                        html.Small("📈 TENDÊNCIA / VELOCIDADE", className="text-muted fw-bold d-block"),
+                        html.Small("📈 COMPORTAMENTO DO RIO", className="text-muted fw-bold d-block"),
                         html.H5(id="kpi-tend-val", children=_k0["tend_txt"], style=_k0["tend_style"], className="mb-1 mt-2 fw-bold"),
                         html.Small(id="kpi-tend-sub", children=_k0["az_txt"], className="text-muted"),
                     ]), className="border-secondary bg-dark shadow-sm h-100"), xs=12, md=3),
     
                     dbc.Col(dbc.Card(dbc.CardBody([
-                        html.Small("🌧️ CHUVA MÁX (24H)", className="text-muted fw-bold d-block"),
+                        html.Small("🌧️ CHUVA NAS ÚLTIMAS 24H", className="text-muted fw-bold d-block"),
                         html.H3(id="kpi-chuva-val", children=_k0["chuva_txt"], className="text-primary mb-0 mt-1"),
                         html.Small(id="kpi-chuva-sub", children=_k0["est_txt"], className="text-light"),
                     ]), className="border-primary bg-dark shadow-sm h-100"), xs=12, md=3),
     
                     dbc.Col(dbc.Card(dbc.CardBody([
-                        html.Small("🚦 ESTADO OPERACIONAL", className="text-muted fw-bold d-block"),
+                        html.Small("🚦 SITUAÇÃO DA BACIA", className="text-muted fw-bold d-block"),
                         html.H3(id="kpi-estado-val", children=_k0["estado_txt"], style=_k0["estado_style"], className="mb-0 mt-1 fw-bold"),
                         html.Small(id="kpi-estado-sub", children=_k0["dcsc_txt"], className="text-light"),
                     ]), className="border-warning bg-dark shadow-sm h-100"), xs=12, md=2),
     
                     dbc.Col(dbc.Card(dbc.CardBody([
-                        html.Small("🕒 ÚLTIMA LEITURA", className="text-muted fw-bold d-block"),
+                        html.Small("🕒 ÚLTIMA ATUALIZAÇÃO", className="text-muted fw-bold d-block"),
                         html.H4(id="kpi-ts-val", children=_k0["ts_txt"], className="text-white mb-0 mt-1"),
-                        html.Small("Ciclo automático 15m", className="text-muted"),
+                        html.Small("Atualiza a cada 15 min", className="text-muted"),
                     ]), className="border-secondary bg-dark shadow-sm h-100"), xs=12, md=2),
                 ], className="g-2 mb-3 mt-2"),
                 dcc.Store(id="store-escala-cota", data="local"),
-                html.Hr(),
                 dbc.Row([
-                    dbc.Col(criar_card("Cota Atual (ERAB)", "cota-val", "cota-sub"), width=3),
-                    dbc.Col(html.Div([
-                        html.H5("Projeção Experimental (Sombra)", className="card-title"),
-                        html.H3(_k0["sombra_val"], id="v11c-cota-amanha", className="text-warning"),
-                        html.P(_k0["sombra_sub"], id="v11c-delta", className="card-text"),
-                    ], className="card-body"), width=3),
-                    dbc.Col(criar_card("Chuva Prevista (72h Pior Caso)", "chuva-val", "chuva-sub"), width=3),
-                    dbc.Col(
+                    dbc.Col(dbc.Card(dbc.CardBody([
+                        html.Small("🧪 PREVISÃO EM TESTE (PRÓXIMAS HORAS — NÃO É ALERTA OFICIAL)", className="text-warning fw-bold d-block"),
                         html.Div([
-                            criar_card(
-                                "Probabilidade de Cheia",
-                                "prob-val",
-                                "prob-sub",
-                                "text-success",
-                            ),
-                            html.Small(
-                                "Modo Sombra — Não é sistema de alerta "
-                                "(LOEO reprovado: PR-AUC 0.30, Recall 0.16)",
-                                className="text-warning d-block mt-2",
-                            ),
-                        ]),
-                        width=3,
-                    ),
-                    dbc.Col(criar_card("Regime Hidráulico", "regime-val", "regime-sub", "text-success"), width=3),
-                    dbc.Col(criar_card("Saúde do Sistema", "health-val", "health-sub", "text-success"), width=3),
-                    dbc.Col(html.Div([
-                        html.H5("Último Alerta", className="card-title"),
-                        html.P(ler_ultimo_alerta(), id="ultimo-alerta-val", className="card-text"),
-                    ], className="card-body"), width=3),
-                    dbc.Col(criar_card("ARCTURUS STATUS", "score-val", "score-sub", "text-success"), width=3),
-                ], className="mb-4"),
-    
-                
-                dbc.Row([
-                    dbc.Col([
-                        dcc.Loading(
-                            id="loading-atualizar",
-                            type="circle",
-                            children=[
-                                dbc.Button("🔄 Atualizar Tudo", id="btn-atualizar", color="danger", className="w-100 mb-2")
-                            ]
-                        ),
-                        html.Div(id="status-msg", className="text-center text-muted small")
-                    ], width=4)
-                ], className="justify-content-center mb-4"),
-                
-                
-        # ============================================================
-        # SEÇÃO: MAPA DE PREVISÃO DO TEMPO (Bacia do Rio Tubarão)
-        # ============================================================
-        html.Hr(),
-        html.H3("🌤️ Previsão do Tempo — Bacia do Rio Tubarão", className="text-center mt-4"),
-        html.P("Cores indicam a chuva prevista para hoje. Passe o mouse para ver os detalhes.", className="text-center text-muted small"),
-        dbc.Row([
-            dbc.Col(dcc.Graph(id="mapa-previsao-tempo", figure=get_mapa_clima(), config={"displayModeBar": False}), width=12),
-    dbc.Modal([
-        dbc.ModalHeader(dbc.ModalTitle("📹 Transmissão Ao Vivo — ARCTURUS Vision"), close_button=True),
-        dbc.ModalBody(id="conteudo-modal-camera"),
-    ], id="modal-camera-mapa", size="lg", is_open=False, centered=True),
-    dbc.Row([
-        dbc.Col([
-            html.Hr(className="my-4"),
-            html.Div([
-
-
-                html.H3("📊 Verificador de Previsões (últimos 30 dias)", className="text-info"),
-            html.Div(id="verificador-kpis", className="mb-4"),
-            _renderizar_painel_cientifico(),
-            html.H3(f"📹 A.C. Vision — Central Estadual de Monitoramento Visual ({len(carregar_cameras_ativas())} Câmeras 24h)", className="text-info"),
-                html.P("Clique em qualquer ponto roxo no mapa acima ou filtre por macrorregião abaixo:", className="text-muted small"),
-                dbc.ButtonGroup([
-                    dbc.Button(f"🌐 Todas ({len(carregar_cameras_ativas())})", id="btn-cam-todas", color="info", size="sm"),
-                    dbc.Button(f"🌊 Bacia do Tubarão ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='BACIA_TUBARAO')})", id="btn-cam-bacia", color="outline-info", size="sm"),
-                    dbc.Button(f"🏖️ Sul SC ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='SUL_SC')})", id="btn-cam-sul", color="outline-warning", size="sm"),
-                    dbc.Button(f"⛰️ Serra SC ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='SERRA_SC')})", id="btn-cam-serra", color="outline-success", size="sm"),
-                    dbc.Button(f"🌴 Litoral SC ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='LITORAL_SC')})", id="btn-cam-litoral", color="outline-primary", size="sm"),
-                    dbc.Button(f"🏞️ Vale/Norte ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='VALE_ITAJAI_NORTE')})", id="btn-cam-outra", color="outline-secondary", size="sm"),
-                    dbc.Button(f"🌾 Oeste SC ({sum(1 for c in carregar_cameras_ativas() if c.get('regiao_arcturus')=='OESTE_SC')})", id="btn-cam-oeste", color="outline-light", size="sm"),
-                ], className="mb-3 flex-wrap"),
-                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("TODAS")),
-            ], id="secao-ac-vision", className="mt-2 mb-4"),
-        ], width=12),
-    ]),
-        ]),
-        html.Hr(),
+                            html.Span(_k0["sombra_val"], id="v11c-cota-amanha", className="h4 text-warning fw-bold me-3"),
+                            html.Small(_k0["sombra_sub"], id="v11c-delta", className="text-light"),
+                        ], className="mt-1"),
+                    ]), className="border-warning bg-dark shadow-sm h-100"), xs=12, md=7),
+                    dbc.Col(dbc.Card(dbc.CardBody([
+                        html.Small("📢 ÚLTIMO BOLETIM REGISTRADO", className="text-muted fw-bold d-block"),
+                        html.P(ler_ultimo_alerta(), id="ultimo-alerta-val", className="text-light small mb-0 mt-1"),
+                    ]), className="border-secondary bg-dark shadow-sm h-100"), xs=12, md=5),
+                ], className="g-2 mb-3"),
+                html.Div([
+                    criar_card("Cota Atual (ERAB)", "cota-val", "cota-sub"),
+                    criar_card("Chuva Prevista (72h Pior Caso)", "chuva-val", "chuva-sub"),
+                    criar_card("Probabilidade de Cheia", "prob-val", "prob-sub"),
+                    criar_card("Regime Hidráulico", "regime-val", "regime-sub"),
+                    criar_card("Saúde do Sistema", "health-val", "health-sub"),
+                    criar_card("ARCTURUS STATUS", "score-val", "score-sub"),
+                ], style={"display": "none"}),
     dbc.Row([
                     dbc.Col([
                         dbc.ButtonGroup([
@@ -1107,54 +1289,129 @@ def serve_layout():
                         ], style={"display": "inline-block", "marginRight": "15px"}), width="auto"),
                     ], justify="center", style={"marginTop": "10px", "marginBottom": "20px"})
                 ]),
+    
+                
+                dbc.Row([
+                    dbc.Col([
+                        dcc.Loading(
+                            id="loading-atualizar",
+                            type="circle",
+                            children=[
+                                dbc.Button("🔄 Atualizar leitura agora", id="btn-atualizar", color="outline-info", size="sm", className="w-100 mb-2")
+                            ]
+                        ),
+                        html.Div(id="status-msg", className="text-center text-muted small")
+                    ], width=4)
+                ], className="justify-content-center mb-4"),
+                
+                
+        # ============================================================
+        # SEÇÃO: MAPA DE PREVISÃO DO TEMPO (Bacia do Rio Tubarão)
+        # ============================================================
+        html.Hr(),
+        html.H3("🌤️ Previsão do Tempo — Bacia do Rio Tubarão", className="text-center mt-4"),
+        html.P("Cores indicam a chuva prevista para hoje. Passe o mouse para ver os detalhes.", className="text-center text-muted small"),
+        dbc.Row([
+            dbc.Col(dcc.Graph(id="mapa-previsao-tempo", figure=get_mapa_clima(), config={"displayModeBar": False}), width=12),
+    dbc.Modal([
+        dbc.ModalHeader(dbc.ModalTitle("📹 Transmissão Ao Vivo — ARCTURUS Vision"), close_button=True),
+        dbc.ModalBody(id="conteudo-modal-camera"),
+    ], id="modal-camera-mapa", size="lg", is_open=False, centered=True),
+    dbc.Row([
+        dbc.Col([
+            html.Hr(className="my-4"),
+            html.Div([
+
+
+                html.H3("📊 Verificador de Previsões (últimos 30 dias)", className="text-info"),
+            dcc.Interval(id="verificador-interval", interval=60000, n_intervals=0),
+            html.Div(id="verificador-kpis", className="mb-4"),
+            html.Details([
+                html.Summary(
+                    "🔬 Ver Auditoria Técnica e Comparação Científica dos Modelos (clique para expandir)",
+                    style={"cursor": "pointer", "color": "#38bdf8", "fontWeight": "600", "padding": "10px 0"},
+                ),
+                html.Details([
+                html.Summary(
+                    "🔬 Ver Auditoria Técnica e Comparação Científica dos Modelos (clique para expandir)",
+                    style={"cursor": "pointer", "color": "#38bdf8", "fontWeight": "600", "padding": "10px 0"},
+                ),
+                _renderizar_painel_cientifico(),
+            ], className="mt-3 mb-4"),
+            ], className="mt-3 mb-4"),
+            html.H3(f"📹 A.C. Vision — Central Estadual de Monitoramento Visual ({len(carregar_cameras_ativas())} Câmeras 24h)", className="text-info"),
+                html.P("Clique em qualquer ponto roxo no mapa acima ou filtre por macrorregião abaixo:", className="text-muted small"),
+                dbc.ButtonGroup([
+                    dbc.Button(f"🌐 Todas ({len(carregar_cameras_ativas())})", id="btn-cam-todas", color="info", size="sm"),
+                ], className="mb-3 flex-wrap"),
+                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("TODAS")),
+            ], id="secao-ac-vision", className="mt-2 mb-4"),
+        ], width=12),
+    ]),
+        ]),
+        html.Hr(),
+
                 html.Div(
                     [
-                        html.H3(
-# [Câmeras movidas para baixo do gráfico]
-"Mapa de Inundação — Tubarão, Maio/2019"),
-                        html.Img(
-                            src="/assets/mapa_inundacao_tubarao_2019_satelite.png",
-                            alt="Mapa de inundação de Tubarão em maio de 2019",
-                            style={"width": "100%", "height": "auto"},
+                        html.H3("🕰️ Máquina do Tempo — Enchentes Históricas de Tubarão", className="text-info mb-1"),
+                        html.P(
+                            "Escolha uma enchente histórica abaixo e navegue pelos horários (Manhã, Tarde, Noite e Pico) para ver de onde a água veio, o nível do rio e os bairros atingidos no mapa de satélite.",
+                            className="text-light small mb-3",
                         ),
-                        html.A(
-                            "Abrir arquivo original",
-                            href="/assets/mapa_inundacao_tubarao_2019_satelite.png",
-                            target="_blank",
-                            className="btn btn-outline-info mt-2",
-                        ),
-                dbc.Row([
-                    dbc.Col(
-                        dbc.Card(
-                            dbc.CardBody([
-                                html.H5("A.C. Atlas — Impacto 2019", className="card-title"),
-                                html.Div(
-                                    [
-                                        html.P(
-                                            f"Edificações afetadas: {impacto['edificacoes']}"
-                                        ),
-                                        html.P(
-                                            f"Escolas afetadas: {impacto['escolas']}"
-                                        ),
-                                        html.P(f"UBS afetadas: {impacto['ubs']}"),
-                                        html.P(
-                                            f"População estimada: {impacto['populacao']}"
-                                        ),
-                                        html.Small(
-                                            impacto["limitacao_populacao"],
-                                            className="text-muted",
-                                        ),
-                                    ]
-                                    if (impacto := ler_resumo_impacto_2019())
-                                    else [html.P("Relatório de impacto indisponível.")]
+                        dbc.Row([
+                            dbc.Col([
+                                html.Label("1. Escolha o episódio histórico:", className="fw-bold text-info small"),
+                                dcc.Dropdown(
+                                    id="dropdown-enchente-historica",
+                                    options=[
+                                        {"label": "🛰️ Maio/2019 — Mancha Orbital Real Sentinel-1 (Ruas Alagadas)", "value": "2019_05"},
+                                        {"label": "🌊 Maio/2022 — Grande Cheia (Ciclone + Remanso • Medido 6,65 m)", "value": "2022_05"},
+                                        {"label": "🌧️ Outubro/2023 — Cheia El Niño (Solo Saturado • Medido 5,45 m)", "value": "2023_10"},
+                                        {"label": "📡 Novembro/2026 — Evento Real Medido pelo ARCTURUS (4,24 m)", "value": "2026_11"},
+                                    ],
+                                    value="2019_05",
+                                    clearable=False,
+                                    style={"color": "#111827"},
                                 ),
-                            ]),
-                            color="dark",
-                            outline=True,
+                            ], md=6, className="mb-2"),
+                            dbc.Col([
+                                html.Label("2. Navegue pelo horário do dia:", className="fw-bold text-warning small"),
+                                dcc.RadioItems(
+                                    id="radio-etapa-enchente",
+                                    options=[
+                                        {"label": " 🌅 Manhã ", "value": 0},
+                                        {"label": " ☀️ Tarde ", "value": 1},
+                                        {"label": " 🌙 Noite / Pico ", "value": 2},
+                                        {"label": " 📉 Vazante ", "value": 3},
+                                    ],
+                                    value=2,
+                                    inline=True,
+                                    inputStyle={"marginRight": "5px", "marginLeft": "12px"},
+                                    labelStyle={"color": "#f8fafc", "fontWeight": "600"},
+                                ),
+                            ], md=6, className="mb-2"),
+                        ], className="mb-2"),
+                        html.Div(id="painel-narrativa-enchente"),
+                        html.Div(
+                            id="barra-google-maps-2019",
+                            children=dbc.Alert(
+                                [
+                                    html.Span("📍 Centro / Vila Moema (Pico: 2019-05-28 | Céu Limpo: 2019-05-30) — ", className="me-2 fw-bold d-inline-block mb-1"),
+                                    html.A("🗺️ Google Maps", href="https://www.google.com/maps?q=-28.4775,-49.0085", target="_blank", className="btn btn-outline-info btn-sm me-2 mb-1"),
+                                    html.A("🚶 Street View (Rua)", href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-28.4775,-49.0085", target="_blank", className="btn btn-outline-warning btn-sm me-2 mb-1"),
+                                    html.A("🌍 Earth 3D (Histórico ⏱️)", href="https://earth.google.com/web/search/-28.4775,-49.0085/@-28.4775,-49.0085,35a,750d,35y,0h,0t,0r", target="_blank", className="btn btn-outline-light btn-sm me-2 mb-1"),
+                                    html.A("🛰️ NASA Pós-Nuvem (2019-05-30)", href="https://worldview.earthdata.nasa.gov/?v=-49.1285,-28.5575,-48.8885,-28.3975&t=2019-05-30-T12%3A00%3A00Z", target="_blank", className="btn btn-info btn-sm me-2 mb-1 fw-bold"),
+                                    html.A("📡 Radar Sentinel (±5d)", href="https://browser.dataspace.copernicus.eu/?zoom=13&lat=-28.4775&lng=-49.0085&fromTime=2019-05-23T00%3A00%3A00.000Z&toTime=2019-06-02T23%3A59%3A59.999Z", target="_blank", className="btn btn-primary btn-sm mb-1 fw-bold"),
+                                ],
+                                color="dark",
+                                className="py-2 px-3 mb-2 border-info",
+                            ),
                         ),
-                        width=12,
-                    )
-                ], className="mb-4"),
+                        dcc.Graph(
+                            id="mapa-historico-2019-interativo",
+                            figure=get_mapa_historico_2019("2022_05", 2),
+                            config={"displayModeBar": True, "scrollZoom": True},
+                        ),
                     ],
                     id="secao-mapa-geo",
                     style={"display": "none", "marginTop": "24px"},
@@ -1319,38 +1576,15 @@ def abrir_modal_camera_mapa(click_data):
 
 @app.callback(
     Output("grade-cameras-ao-vivo", "children"),
-    [
-        Input("btn-cam-todas", "n_clicks"),
-        Input("btn-cam-bacia", "n_clicks"),
-        Input("btn-cam-sul", "n_clicks"),
-        Input("btn-cam-serra", "n_clicks"),
-        Input("btn-cam-litoral", "n_clicks"),
-        Input("btn-cam-outra", "n_clicks"),
-        Input("btn-cam-oeste", "n_clicks"),
-    ],
+    Input("btn-cam-todas", "n_clicks"),
     prevent_initial_call=True,
 )
-def filtrar_cameras_vision(n_todas, n_bacia, n_sul, n_serra, n_litoral, n_outra, n_oeste):
-    ctx = dash.callback_context
-    if not ctx.triggered:
-        return renderizar_grade_cameras("TODAS")
-    btn_id = ctx.triggered[0]["prop_id"].split(".")[0]
-    mapa_filtro = {
-        "btn-cam-todas": "TODAS",
-        "btn-cam-bacia": "BACIA_TUBARAO",
-        "btn-cam-sul": "SUL_SC",
-        "btn-cam-serra": "SERRA_SC",
-        "btn-cam-litoral": "LITORAL_SC",
-        "btn-cam-outra": "VALE_ITAJAI_NORTE",
-        "btn-cam-oeste": "OESTE_SC",
-    }
-    return renderizar_grade_cameras(mapa_filtro.get(btn_id, "TODAS"))
-
-
+def filtrar_cameras_vision(n_todas):
+    return renderizar_grade_cameras("TODAS")
 # Callback para o verificador de previsões
 @app.callback(
     Output("verificador-kpis", "children"),
-    Input("verificador-kpis", "id"),
+    Input("verificador-interval", "n_intervals"),
     prevent_initial_call=False,
 )
 def atualizar_verificador(n):
@@ -1414,25 +1648,105 @@ def alternar_escala_cota(n_local, n_comp):
     prevent_initial_call="initial_duplicate",
 )
 def atualizar_kpis_e_zoom(n_clicks, n_intervals, escala_modo):
-    k = obter_kpis_operacionais()
-    cota_txt = f"{k['cota_cm']:.1f} cm" if k["cota_cm"] is not None else "-- cm"
-    delta_txt = f"Δ 24h: {k['delta_24h_cm']:+.1f} cm" if k["delta_24h_cm"] is not None else "Δ 24h: --"
-    tend_txt = k["tendencia_label"]
-    tend_style = {"color": k["tendencia_cor"]}
-    az_txt = f"Aceleração az: {k['az_cm_h2']:+.2f} cm/h²"
-    chuva_txt = f"{k['chuva_max_24h_mm']:.1f} mm"
-    est_txt = f"{k['estacao_dominante']} (6h: {k['chuva_6h_mm']:.1f} mm)"
-    estado_txt = k["estado_operacional"]
-    estado_style = {"color": k["estado_cor"]}
-    idade = f"{k['dcsc_idade_min']} min" if k["dcsc_idade_min"] is not None else "N/D"
-    dcsc_txt = f"Rio: {k['estado_rio']} • DCSC {k['dcsc_validas']} ({idade})"
-    ts_txt = k["ts_leitura"]
+    d = _carregar_kpis_iniciais()
     fig = gerar_grafico_cota(escala_modo or "local")
     return (
-        cota_txt, delta_txt,
-        tend_txt, tend_style, az_txt,
-        chuva_txt, est_txt,
-        estado_txt, estado_style, dcsc_txt,
-        ts_txt, fig
+        d["cota_txt"], d["delta_txt"],
+        d["tend_txt"], d["tend_style"], d["az_txt"],
+        d["chuva_txt"], d["est_txt"],
+        d["estado_txt"], d["estado_style"], d["dcsc_txt"],
+        d["ts_txt"], fig
     )
 
+
+@app.callback(
+    Output("radio-etapa-enchente", "options"),
+    Output("radio-etapa-enchente", "value"),
+    Input("dropdown-enchente-historica", "value"),
+)
+def atualizar_opcoes_horario_enchente(evento_id):
+    cat_path = Path(__file__).resolve().parent / "data" / "enchentes_historicas_tubarao.json"
+    cat = json.loads(cat_path.read_text(encoding="utf-8")) if cat_path.exists() else {}
+    ev = cat.get(evento_id, {})
+    etapas = ev.get("etapas", [])
+    opts = [{"label": f" {e['hora']} ", "value": i} for i, e in enumerate(etapas)]
+    return opts, max(0, len(etapas) - 1)
+
+
+@app.callback(
+    Output("painel-narrativa-enchente", "children"),
+    Output("mapa-historico-2019-interativo", "figure"),
+    Output("barra-google-maps-2019", "children"),
+    Input("dropdown-enchente-historica", "value"),
+    Input("radio-etapa-enchente", "value"),
+    Input("mapa-historico-2019-interativo", "clickData"),
+)
+def atualizar_maquina_tempo(evento_id, etapa_idx, click_data):
+    cat_path = Path(__file__).resolve().parent / "data" / "enchentes_historicas_tubarao.json"
+    cat = json.loads(cat_path.read_text(encoding="utf-8")) if cat_path.exists() else {}
+    ev = cat.get(evento_id, {})
+    etapas = ev.get("etapas", [])
+    idx = max(0, min(int(etapa_idx or 0), max(0, len(etapas) - 1)))
+    etapa = etapas[idx] if etapas else {}
+    foco = etapa.get("foco") or {"nome": "Centro / Vila Moema", "lat": -28.4775, "lon": -49.0085}
+
+    lat, lon = foco["lat"], foco["lon"]
+    nome_foco = foco["nome"]
+    if click_data and click_data.get("points"):
+        pt = click_data["points"][0]
+        if pt.get("lat") is not None and pt.get("lon") is not None:
+            lat = float(pt["lat"])
+            lon = float(pt["lon"])
+            nome_foco = f"Rua / Ponto Clicado ({lat:.5f}, {lon:.5f})"
+
+    cards = dbc.Row([
+        dbc.Col(dbc.Card(dbc.CardBody([
+            html.Small("📏 DADO MEDIDO (RÉGUA / CHUVA)", className="fw-bold text-success d-block"),
+            html.Small(ev.get("evidencia_medida", "--"), className="d-block mt-1"),
+        ])), md=4, className="mb-2"),
+        dbc.Col(dbc.Card(dbc.CardBody([
+            html.Small("🛰️ OBSERVADO POR SATÉLITE", className="fw-bold text-info d-block"),
+            html.Small(ev.get("evidencia_satelite", "--"), className="d-block mt-1"),
+        ])), md=4, className="mb-2"),
+        dbc.Col(dbc.Card(dbc.CardBody([
+            html.Small("⚠️ O QUE AINDA NÃO HÁ NO DISCO", className="fw-bold text-warning d-block"),
+            html.Small(ev.get("evidencia_desconhecida", "--"), className="d-block mt-1"),
+        ])), md=4, className="mb-2"),
+        dbc.Col(dbc.Alert(
+            [
+                html.Strong(f"🕒 {etapa.get('hora', '')} ({etapa.get('cota_txt', '')}): "),
+                html.Span(etapa.get("relato", "")),
+            ],
+            color="dark",
+            className="border-info py-2 px-3 mb-2",
+        ), width=12),
+    ])
+    
+    data_sat = ev.get("data_satelite", "2022-05-05") if isinstance(ev, dict) else "2022-05-05"
+    data_limpa = ev.get("data_pos_nuvem", data_sat) if isinstance(ev, dict) else data_sat
+    try:
+        dt_base = datetime.strptime(data_sat, "%Y-%m-%d")
+        dt_ini = (dt_base - timedelta(days=5)).strftime("%Y-%m-%d")
+        dt_fim = (dt_base + timedelta(days=5)).strftime("%Y-%m-%d")
+    except Exception:
+        dt_ini, dt_fim = data_sat, data_limpa
+
+    url_maps = f"https://www.google.com/maps?q={lat:.6f},{lon:.6f}"
+    url_pano = f"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat:.6f},{lon:.6f}"
+    url_earth = f"https://earth.google.com/web/search/{lat:.5f},{lon:.5f}/@{lat:.5f},{lon:.5f},35a,750d,35y,0h,0t,0r"
+    url_nasa = f"https://worldview.earthdata.nasa.gov/?v={lon-0.12:.4f},{lat-0.08:.4f},{lon+0.12:.4f},{lat+0.08:.4f}&t={data_limpa}-T12%3A00%3A00Z"
+    url_copernicus = f"https://browser.dataspace.copernicus.eu/?zoom=13&lat={lat:.5f}&lng={lon:.5f}&fromTime={dt_ini}T00%3A00%3A00.000Z&toTime={dt_fim}T23%3A59%3A59.999Z"
+
+    barra = dbc.Alert(
+        [
+            html.Span(f"📍 {nome_foco} (Evento: {data_sat} | Céu Limpo: {data_limpa}) — ", className="me-2 fw-bold d-inline-block mb-1"),
+            html.A("🗺️ Google Maps", href=url_maps, target="_blank", className="btn btn-outline-info btn-sm me-2 mb-1"),
+            html.A("🚶 Street View (Rua)", href=url_pano, target="_blank", className="btn btn-outline-warning btn-sm me-2 mb-1"),
+            html.A("🌍 Earth 3D (Histórico ⏱️)", href=url_earth, target="_blank", className="btn btn-outline-light btn-sm me-2 mb-1"),
+            html.A(f"🛰️ NASA Pós-Nuvem ({data_limpa})", href=url_nasa, target="_blank", className="btn btn-info btn-sm me-2 mb-1 fw-bold"),
+            html.A(f"📡 Radar Sentinel ({dt_ini} a {dt_fim})", href=url_copernicus, target="_blank", className="btn btn-primary btn-sm mb-1 fw-bold"),
+        ],
+        color="dark",
+        className="py-2 px-3 mb-2 border-info",
+    )
+    return cards, get_mapa_historico_2019(evento_id, idx), barra

@@ -31,6 +31,7 @@ em tempo real.
 ├── run_cycle.sh                # orquestrador do ciclo operacional
 ├── cron_motor.sh               # coleta/classificação usada pelo ciclo
 ├── boletim_telegram.py         # montagem e envio do boletim
+├── boletim_sombra.py           # comparação experimental, sem envio oficial
 ├── boletim_cadencia.sh         # controle de cadência do boletim
 ├── health_check.sh             # verificação operacional
 ├── watchdog_arcturus.sh        # watchdog do ciclo
@@ -132,10 +133,39 @@ variáveis de integração Nylas e não substitui a configuração operacional.
 
 ## Guia do Operador / Usuário do Sistema
 
-O ARCTURUS reúne leituras de nível do rio, chuva observada ou prevista,
-indicadores de tendência e resultados de modelos. Use o dashboard e o boletim
-como apoio para acompanhar essas informações; confira sempre o horário da
-última atualização e a fonte indicada antes de interpretar qualquer valor.
+O ARCTURUS acompanha a Bacia do Rio Tubarão, em Santa Catarina. A referência
+principal para a cota é a estação de Captação de Água Bruta (ERAB), cujos dados
+são publicados pela Tubarão Saneamento. O ciclo operacional está agendado a
+cada 15 minutos; isso é a cadência pretendida do sistema, não uma garantia de
+que cada fonte publique uma leitura nova em todos os ciclos. Confira sempre a
+fonte, o horário e a indicação de atualidade apresentados no painel ou no
+boletim.
+
+### Uso diário e conferência
+
+- **Abrir o painel localmente:** no WSL, na raiz do projeto, execute
+  `.venv/bin/python app_dash.py` e acesse `http://localhost:8050` pelo navegador.
+  O processo atende na porta 8050 e está configurado para escutar em todas as
+  interfaces; não exponha a porta à internet nem a redes não confiáveis.
+- **Conferir o agendamento:** `crontab -l` mostra o que está configurado, mas
+  não prova que uma execução terminou com sucesso.
+- **Conferir o ciclo e as coletas:** consulte `logs/ciclo_completo.log`,
+  `logs/motor.log`, `logs/defesacivil_sc.log` e `logs/ensemble.log`. Para a
+  avaliação do painel, consulte também `logs/health_check.log` e
+  `data/health_check.json`. Horários antigos ou mensagens de falha pedem
+  verificação da fonte e do PostgreSQL; não interprete dado desatualizado como
+  condição normal.
+- **Rodar os testes de código:** siga o comando offline em
+  [Como Validar em 5 Minutos](#como-validar-em-5-minutos). Para prévia do
+  boletim use apenas `--dry-run`, observando que ele ainda depende do banco
+  local. Não execute manualmente uma coleta ou um envio de produção como
+  diagnóstico: isso pode consultar fontes externas, gravar no banco ou enviar
+  uma mensagem.
+
+O boletim é gerado a partir dos dados disponíveis e pode estar incompleto
+quando uma fonte falha. A estação de referência, a grade de 15 minutos e a
+execução recorrente não eliminam falhas de telemetria, atrasos ou erros de
+qualidade.
 
 - **NORMAL, ATENÇÃO, ALERTA e EXTREMO** são estados operacionais usados pelos
   componentes para resumir condições observadas. As regras e a cadência podem
@@ -194,7 +224,15 @@ O projeto trata de um problema concreto: acompanhar a dinâmica hidrológica da
 Bacia do Rio Tubarão (SC) a partir de fontes heterogêneas, mantendo visíveis a
 qualidade, a atualidade e a origem dos dados. A solução combina coletores,
 persistência local em PostgreSQL, verificações de qualidade e atualidade,
-visualização em Dash, boletins e avaliações preditivas.
+visualização em Dash, boletins e avaliações preditivas. A estação de referência
+da cota é a ERAB (Tubarão Saneamento), e o ciclo principal foi configurado para
+rodar a cada 15 minutos, sujeito à disponibilidade efetiva das fontes.
+
+**Stack:** Python, Dash, PostgreSQL, bibliotecas de análise de dados e modelos
+de aprendizado de máquina; testes automatizados com pytest. Os pontos de entrada
+operacionais ficam na raiz, os módulos compartilhados em `src/`, as ferramentas
+de pesquisa e manutenção em `scripts/`, e os testes e registros em `tests/` e
+`docs/`.
 
 O fluxo operacional e os experimentos são separados deliberadamente: o caminho
 identificado como produção (`v8`) alimenta o processo operacional; modelos e

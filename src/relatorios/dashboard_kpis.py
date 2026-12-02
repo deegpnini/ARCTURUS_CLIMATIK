@@ -86,18 +86,18 @@ def obter_kpis_operacionais() -> dict:
             dados["chuva_max_24h_mm"] = float(chuva_db)
             dados["ts_leitura"] = ts.strftime("%d/%m %H:%M") if hasattr(ts, "strftime") else str(ts)[:16]
 
-            # Mesma regra semântica de tendência do Telegram
+            # Linguagem popular para comportamento do rio
             if vz >= 2.0:
-                dados["tendencia_label"] = f"SUBINDO (+{vz:.1f} cm/h)"
+                dados["tendencia_label"] = f"Subindo ({vz:+.1f} cm/h)"
                 dados["tendencia_cor"] = "#ef4444"
             elif vz > 0.5:
-                dados["tendencia_label"] = f"ELEVAÇÃO (+{vz:.1f} cm/h)"
+                dados["tendencia_label"] = f"Subindo devagar ({vz:+.1f} cm/h)"
                 dados["tendencia_cor"] = "#f59e0b"
             elif vz <= -2.0:
-                dados["tendencia_label"] = f"ESTÁVEL / RECESSÃO ({vz:.1f} cm/h)"
+                dados["tendencia_label"] = f"Baixando ({vz:.1f} cm/h)"
                 dados["tendencia_cor"] = "#38bdf8"
             else:
-                dados["tendencia_label"] = f"ESTÁVEL ({vz:+.1f} cm/h)"
+                dados["tendencia_label"] = f"Estável ({vz:+.1f} cm/h)"
                 dados["tendencia_cor"] = "#22c55e"
 
         cur.execute("""
@@ -132,7 +132,7 @@ def obter_kpis_operacionais() -> dict:
             dados["sombra_stale"] = algum_stale
             ts_s_str = ts_sombra.strftime("%H:%M") if hasattr(ts_sombra, "strftime") else str(ts_sombra)[11:16]
             tag_stale = " (defasado)" if algum_stale else ""
-            dados["sombra_detalhe"] = f"Modo sombra ({ts_s_str}){tag_stale} • Não é alerta oficial"
+            dados["sombra_detalhe"] = f"Estimativa em teste ({ts_s_str}){tag_stale} • Não substitui alertas da Defesa Civil"
 
         cur.close()
         conn.close()

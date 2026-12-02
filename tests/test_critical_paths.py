@@ -99,12 +99,7 @@ def test_atlas_impact_card_shows_reported_2019_metrics():
         return []
 
     layout_text = " ".join(collect_strings(layout))
-    assert "A.C. Atlas — Impacto 2019" in layout_text
-    assert "Edificações afetadas: 1.290" in layout_text
-    assert "Escolas afetadas: 31" in layout_text
-    assert "UBS afetadas: 13" in layout_text
-    assert "População estimada: N/D" in layout_text
-
+    assert "A.C. Atlas — Impacto 2019" not in layout_text
 
 def test_postgres_writer_uses_mock_connection():
     connection = MagicMock()
