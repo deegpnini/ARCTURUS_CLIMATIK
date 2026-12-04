@@ -37,6 +37,26 @@ def _numero(valor: float, casas: int = 1) -> str:
     return f"{valor:.{casas}f}".replace(".", ",")
 
 
+def _resumo_tendencia_projecao(projecoes: dict) -> str:
+    valores = []
+    for _, v in sorted(
+        projecoes.items(),
+        key=lambda item: int(str(item[0]).rstrip("h")) if str(item[0]).rstrip("h").isdigit() else 0,
+    ):
+        try:
+            valores.append(float(v))
+        except (TypeError, ValueError):
+            continue
+    if not valores:
+        return "tendência mista ou sem sinal definido"
+    ref = valores[-1]
+    if ref > 1.0:
+        return "elevação projetada a partir da chuva e dinâmica da bacia"
+    if ref < -1.0:
+        return "recessão projetada no horizonte avaliado"
+    return "estável dentro da faixa de variação"
+
+
 def _delta_inteiro(valor: float) -> str:
     delta = int(round(valor))
     return f"{delta:+d}".replace("-", "−") if delta else "0"
@@ -236,8 +256,9 @@ def formatar_boletim(dados: dict) -> str:
                 projecoes.items(), key=lambda item: int(str(item[0]).rstrip("h"))
             )
         )
+        nota_tendencia = _resumo_tendencia_projecao(projecoes)
         detalhes.append(
-            "🔭 <b>Projeção experimental · modo sombra</b> (elevação consequência da chuva prevista na cabeceira/médio curso)\n"
+            f"🔭 <b>Projeção experimental · modo sombra</b> ({nota_tendencia})\n"
             f"{partes}\n"
             "<i>Probabilidade de cheia: indisponível "
             "(modelo em validação).</i>"
