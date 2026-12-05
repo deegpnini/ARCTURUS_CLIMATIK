@@ -59,13 +59,13 @@ def test_separa_niveis_de_chuva_e_rio_e_usa_faixas_do_dashboard():
 
     assert "🌧️ <b>Chuva: 🔴 Extremo</b>" in mensagem
     assert "🌊 <b>Rio: 🟢 Normal</b> · 69 cm" in mensagem
-    assert "🔭 <b>Projeção experimental · modo sombra</b>" in mensagem
-    assert "Probabilidade de cheia: indisponível" in mensagem
+    assert "Estimativa em teste" in mensagem
+    assert "Chance de cheia:" in mensagem
     assert "0,43%" not in mensagem
     assert "−0 cm" not in mensagem
     assert "<code>0 cm</code>" in mensagem
     assert "<code>+3 cm</code>" in mensagem
-    assert "não são alerta oficial de perigo" in mensagem
+    assert "não são alerta oficial" in mensagem
     assert "<blockquote expandable>" in mensagem
     TelegramHTMLValidator().feed(mensagem)
     assert not TelegramHTMLValidator().stack
@@ -113,8 +113,8 @@ def test_pior_caso_corta_detalhes_e_preserva_resumo_abaixo_do_limite():
     assert "🌧️ <b>Chuva:" in mensagem
     assert "🌊 <b>Rio:" in mensagem
     assert "Tendência:" in mensagem
-    assert "não são alerta oficial de perigo" in mensagem
-    assert "🔭 <b>Projeção experimental" in mensagem
+    assert "não são alerta oficial" in mensagem
+    assert "Estimativa em teste" in mensagem
     assert "Estação de monitoramento extensa" not in mensagem
     assert "Previsão por todas as regiões" not in mensagem
     TelegramHTMLValidator().feed(mensagem)

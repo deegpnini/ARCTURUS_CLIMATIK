@@ -48,13 +48,13 @@ def _resumo_tendencia_projecao(projecoes: dict) -> str:
         except (TypeError, ValueError):
             continue
     if not valores:
-        return "tendência mista ou sem sinal definido"
+        return "sem sinal claro nas próximas horas"
     ref = valores[-1]
     if ref > 1.0:
-        return "elevação projetada a partir da chuva e dinâmica da bacia"
+        return "pode subir um pouco com a chuva na bacia"
     if ref < -1.0:
-        return "recessão projetada no horizonte avaliado"
-    return "estável dentro da faixa de variação"
+        return "pode baixar um pouco nas próximas horas"
+    return "variação pequena, sem mudança forte"
 
 
 def _delta_inteiro(valor: float) -> str:
@@ -209,11 +209,11 @@ def formatar_boletim(dados: dict) -> str:
         # Bloco de alertas oficiais
     alerta_inmet = buscar_alertas_inmet()
     resumo = [
-        "⚠️ <b>ALERTAS OFICIAIS (INMET / DEFESA CIVIL)</b>",
+        "⚠️ <b>AVISO OFICIAL (INMET / DEFESA CIVIL)</b>",
         f"• INMET: {escape(alerta_inmet)}",
         f"• Defesa Civil: {escape(str(dados.get('status_defesacivil', 'Sem alerta')))}",
         "",
-        "🌊 <b>ARCTURUS · Rio Tubarão</b>",
+        "🌊 <b>RIO TUBARÃO · Acompanhamento</b>",
         f"🗓 {agora:%d/%m/%Y} · {agora:%H:%M}",
         "",
         (
@@ -232,8 +232,8 @@ def formatar_boletim(dados: dict) -> str:
         f"{_numero(dados['cota_cm'], 0)} cm ({_numero(dados['cota_cm']/100, 2)} m)",
         f"{seta} <b>Tendência:</b> {escape(tendencia)}",
         "",
-        "ℹ️ <i>Boletim informativo. Projeções em modo sombra "
-        "não são alerta oficial de perigo.</i>",
+        "ℹ️ <i>Boletim informativo. Estimativas em teste "
+        "não são alerta oficial. Em caso de perigo, ligue 199 ou 193.</i>",
         "",
     ]
 
@@ -258,10 +258,9 @@ def formatar_boletim(dados: dict) -> str:
         )
         nota_tendencia = _resumo_tendencia_projecao(projecoes)
         detalhes.append(
-            f"🔭 <b>Projeção experimental · modo sombra</b> ({nota_tendencia})\n"
+            f"🧪 <b>Estimativa em teste (não é alerta):</b> {nota_tendencia}\n"
             f"{partes}\n"
-            "<i>Probabilidade de cheia: indisponível "
-            "(modelo em validação).</i>"
+            "<i>Chance de cheia: ainda não disponível (em teste).</i>"
         )
     else:
         detalhes.append(

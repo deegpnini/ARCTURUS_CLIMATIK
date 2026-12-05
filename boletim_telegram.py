@@ -381,11 +381,17 @@ if tempo_file.exists():
                 media_hoje = sum(
                     valor for _, valor in chuva_por_data[hoje.isoformat()]
                 ) / len(chuva_por_data[hoje.isoformat()])
+                diff_chuva = float(chuva_24h) - float(media_hoje)
+                if abs(diff_chuva) <= 0.5:
+                    comparacao_txt = "observação e previsão média próximas na faixa."
+                elif diff_chuva < 0:
+                    comparacao_txt = "a previsão ficou acima do acumulado observado até agora."
+                else:
+                    comparacao_txt = "a previsão ficou abaixo do acumulado observado."
                 previsao_html += "\n" + (
-                    "⚠️ Hoje: observação Defesa Civil "
-                    f"{_numero(chuva_24h)} mm/24h vs previsão diária média "
-                    f"{_numero(media_hoje)} mm; períodos diferentes, "
-                    "mas a previsão subestimou a chuva observada."
+                    "⚠️ Hoje: Defesa Civil "
+                    f"{_numero(chuva_24h)} mm/24h vs. previsão média "
+                    f"{_numero(media_hoje)} mm ({comparacao_txt})"
                 )
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"[AVISO] Erro ao ler previsão do tempo: {exc}")
