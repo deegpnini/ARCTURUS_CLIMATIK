@@ -1,6 +1,7 @@
 from src.relatorios.dashboard_kpis import obter_kpis_operacionais
 from src.relatorios.verificador_dashboard import carregar_verificacao
 from src.relatorios.cameras_dashboard import (
+    MAX_PLAYERS_SIMULTANEOS,
     carregar_cameras_ativas,
     buscar_camera_por_id,
     renderizar_player_selecionado,
@@ -18,7 +19,7 @@ def get_clima_consolidado():
     return None
 
 from dashboard_correcoes import get_chuva_48h, get_status_unificado, get_selo_confianca, get_cota_v11c
-from dash import dcc, html, Input, Output, State
+from dash import dcc, html, Input, Output, State, ALL, ctx
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
 import plotly.express as px
@@ -1344,7 +1345,11 @@ def serve_layout():
                 dbc.ButtonGroup([
                     dbc.Button(f"🌐 Todas ({len(carregar_cameras_ativas())})", id="btn-cam-todas", color="info", size="sm"),
                 ], className="mb-3 flex-wrap"),
-                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("TODAS")),
+                dcc.Store(id="camera-aba-store", data="BACIA_TUBARAO"),
+                dcc.Store(id="camera-selecionada-store", data=None),
+                html.Div(id="player-camera-sob-demanda", children=renderizar_player_selecionado(None)),
+                dcc.Store(id="players-ativos-store", data=["cam_000"]),
+                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("BACIA_TUBARAO", ["cam_000"])),
             ], id="secao-ac-vision", className="mt-2 mb-4"),
         ], width=12),
     ]),
@@ -1591,6 +1596,123 @@ def atualizar_verificador(n):
     from src.relatorios.verificador_dashboard import renderizar_kpis_verificador
     return renderizar_kpis_verificador()
 
+
+
+@app.callback(
+    Output("camera-aba-store", "data"),
+    Input("btn-cam-bacia", "n_clicks"),
+    Input("btn-cam-sc", "n_clicks"),
+    Input("btn-cam-rs", "n_clicks"),
+    Input("btn-cam-pr", "n_clicks"),
+    Input("btn-cam-todas", "n_clicks"),
+    prevent_initial_call=True,
+)
+def alternar_aba_cameras(n_bacia, n_sc, n_rs, n_pr, n_todas):
+    trig = ctx.triggered_id or "btn-cam-bacia"
+    mapa = {
+        "btn-cam-bacia": "BACIA_TUBARAO",
+        "btn-cam-sc": "SC",
+        "btn-cam-rs": "RS",
+        "btn-cam-pr": "PR",
+        "btn-cam-todas": "TODAS",
+    }
+    return mapa.get(trig, "BACIA_TUBARAO")
+
+
+@app.callback(
+    Output("camera-selecionada-store", "data"),
+    Input("mapa-previsao-tempo", "clickData"),
+    Input({"type": "btn-assistir-camera", "index": ALL}, "n_clicks"),
+    State("camera-selecionada-store", "data"),
+    prevent_initial_call=True,
+)
+def selecionar_camera_sob_demanda(click_mapa, clicks_cards, atual):
+    trig = ctx.triggered_id
+    if trig == "mapa-previsao-tempo" and click_mapa and "points" in click_mapa:
+        for pt in click_mapa["points"]:
+            cid = pt.get("customdata")
+            if isinstance(cid, str) and cid.startswith("cam_"):
+                return cid
+    if isinstance(trig, dict) and trig.get("type") == "btn-assistir-camera":
+        if any((n or 0) > 0 for n in (clicks_cards or [])):
+            return trig.get("index")
+    return atual
+
+
+@app.callback(
+    Output("player-camera-sob-demanda", "children"),
+    Output("grade-cameras-ao-vivo", "children"),
+    Input("camera-aba-store", "data"),
+    Input("camera-selecionada-store", "data"),
+)
+def atualizar_player_e_mosaico(aba_ativa, cam_id):
+    aba = aba_ativa or "BACIA_TUBARAO"
+    cam = buscar_camera_por_id(cam_id) if cam_id else None
+    return renderizar_player_selecionado(cam), renderizar_grade_cameras(aba, cam_id)
+
+
+@app.callback(
+    Output("camera-aba-store", "data"),
+    Input("btn-cam-bacia", "n_clicks"),
+    Input("btn-cam-sc", "n_clicks"),
+    Input("btn-cam-rs", "n_clicks"),
+    Input("btn-cam-pr", "n_clicks"),
+    Input("btn-cam-todas", "n_clicks"),
+    prevent_initial_call=True,
+)
+def alternar_aba_cameras_multi(n_bacia, n_sc, n_rs, n_pr, n_todas):
+    trig = ctx.triggered_id or "btn-cam-bacia"
+    mapa = {
+        "btn-cam-bacia": "BACIA_TUBARAO",
+        "btn-cam-sc": "SC",
+        "btn-cam-rs": "RS",
+        "btn-cam-pr": "PR",
+        "btn-cam-todas": "TODAS",
+    }
+    return mapa.get(trig, "BACIA_TUBARAO")
+
+
+@app.callback(
+    Output("players-ativos-store", "data"),
+    Input("mapa-previsao-tempo", "clickData"),
+    Input({"type": "btn-toggle-player", "index": ALL}, "n_clicks"),
+    State("players-ativos-store", "data"),
+    prevent_initial_call=True,
+)
+def alternar_players_camera(click_mapa, clicks_btn, atuais):
+    lista = list(dict.fromkeys(atuais or []))
+    trig = ctx.triggered_id
+
+    if trig == "mapa-previsao-tempo" and click_mapa and "points" in click_mapa:
+        for pt in click_mapa["points"]:
+            cid = pt.get("customdata")
+            if isinstance(cid, str) and cid.startswith("cam_"):
+                if cid in lista:
+                    lista.remove(cid)
+                else:
+                    lista.append(cid)
+                return lista[-MAX_PLAYERS_SIMULTANEOS:]
+
+    if isinstance(trig, dict) and trig.get("type") == "btn-toggle-player":
+        if any((n or 0) > 0 for n in (clicks_btn or [])):
+            cid = str(trig.get("index") or "")
+            if cid:
+                if cid in lista:
+                    lista.remove(cid)
+                else:
+                    lista.append(cid)
+                return lista[-MAX_PLAYERS_SIMULTANEOS:]
+
+    return lista[-MAX_PLAYERS_SIMULTANEOS:]
+
+
+@app.callback(
+    Output("grade-cameras-ao-vivo", "children"),
+    Input("camera-aba-store", "data"),
+    Input("players-ativos-store", "data"),
+)
+def renderizar_grade_multi_player(aba_ativa, players_ativos):
+    return renderizar_grade_cameras(aba_ativa or "BACIA_TUBARAO", players_ativos or [])
 
 if __name__ == "__main__":
     import threading
