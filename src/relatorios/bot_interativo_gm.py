@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Bot interativo do Telegram conectado ao Gemma 4 local (127.0.0.1:8080) e aos dados reais do ARCTURUS."""
+"""Bot interativo do Telegram conectado ao Gemma 4 local e a todas as fontes reais do ARCTURUS."""
 
 import json
 import os
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -12,6 +13,11 @@ from pathlib import Path
 from src.relatorios.llm_local import consultar_llm_local, servidor_local_disponivel
 
 BASE = Path(__file__).resolve().parents[2]
+
+
+def _norm(txt: str) -> str:
+    s = unicodedata.normalize("NFKD", str(txt or "")).encode("ascii", "ignore").decode("ascii")
+    return s.lower().strip()
 
 
 def carregar_env() -> None:
@@ -34,7 +40,10 @@ def coletar_contexto_atual() -> dict:
         "previsoes_cm": {},
         "chuva_max_24h": 0.0,
         "estacoes": [],
+        "previsao_cidades": {},
         "mare_m": None,
+        "vento_sul_kmh": None,
+        "evento_memoria": None,
         "alertas_locais": [],
     }
     try:
@@ -71,10 +80,24 @@ def coletar_contexto_atual() -> dict:
                 est_list = [{"nome": k, **v} for k, v in est_list.items()]
             for e in est_list:
                 nome = e.get("nome") or e.get("municipio") or "Estação"
+                ch1 = float(e.get("chuva_1h_mm") or e.get("chuva_1h") or 0.0)
                 ch24 = float(e.get("chuva_24h_mm") or e.get("chuva_24h") or 0.0)
-                ctx["estacoes"].append((nome, ch24))
+                rio_m = e.get("nivel_rio_m") or e.get("cota_m")
+                ctx["estacoes"].append({"nome": nome, "ch1": ch1, "ch24": ch24, "rio_m": rio_m})
                 if ch24 > ctx["chuva_max_24h"]:
                     ctx["chuva_max_24h"] = ch24
+        except Exception:
+            pass
+
+    prev_file = BASE / "data" / "previsao_tempo.json"
+    if prev_file.exists():
+        try:
+            raw_prev = json.loads(prev_file.read_text(encoding="utf-8"))
+            cidades_dict = raw_prev.get("cidades", raw_prev) if isinstance(raw_prev, dict) else {}
+            if isinstance(cidades_dict, dict):
+                for cid, dados_cid in cidades_dict.items():
+                    if isinstance(dados_cid, dict) and any(k in dados_cid for k in ("hoje", "amanha", "depois_amanha")):
+                        ctx["previsao_cidades"][cid] = dados_cid
         except Exception:
             pass
 
@@ -84,6 +107,23 @@ def coletar_contexto_atual() -> dict:
             m = json.loads(mare_file.read_text(encoding="utf-8"))
             if m.get("nivel_mare_m") is not None:
                 ctx["mare_m"] = float(m["nivel_mare_m"])
+            if m.get("vento_sul_kmh") is not None:
+                ctx["vento_sul_kmh"] = float(m["vento_sul_kmh"])
+        except Exception:
+            pass
+
+    lag_file = BASE / "data" / "lag_eventos.jsonl"
+    if lag_file.exists():
+        try:
+            linhas = [l for l in lag_file.read_text(encoding="utf-8").splitlines() if l.strip()]
+            if linhas:
+                ev = json.loads(linhas[-1])
+                ctx["evento_memoria"] = {
+                    "status": ev.get("status"),
+                    "cota_pre_evento": ev.get("cota_pre_evento"),
+                    "delta_total": ev.get("delta_total"),
+                    "dominante_24h": ev.get("dominante_24h"),
+                }
         except Exception:
             pass
 
@@ -100,6 +140,28 @@ def coletar_contexto_atual() -> dict:
             pass
 
     return ctx
+
+
+def _extrair_destaque_cidade(msg: str, ctx: dict) -> str:
+    msg_n = _norm(msg)
+    partes = []
+    for est in ctx["estacoes"]:
+        nome_est = est["nome"] if isinstance(est, dict) else est[0]
+        if any(tok in msg_n for tok in _norm(nome_est).replace("(", " ").replace(")", " ").split() if len(tok) > 3):
+            if isinstance(est, dict):
+                rio_str = f", nível local {est['rio_m']} m" if est.get("rio_m") is not None else ""
+                partes.append(f"Estação DCSC {nome_est}: chuva 1h={est['ch1']:.1f} mm, 24h={est['ch24']:.1f} mm{rio_str}.")
+    for cid, d_cid in ctx["previsao_cidades"].items():
+        if _norm(cid.replace("_", " ")) in msg_n:
+            h = d_cid.get("hoje") or {}
+            a = d_cid.get("amanha") or {}
+            if h:
+                partes.append(
+                    f"Previsão {cid.replace('_', ' ').title()}: hoje {h.get('temp_min', '?')}°C a {h.get('temp_max', '?')}°C "
+                    f"(chuva {h.get('chuva', 0)} mm); amanhã {a.get('temp_min', '?')}°C a {a.get('temp_max', '?')}°C "
+                    f"(chuva {a.get('chuva', 0)} mm)."
+                )
+    return " ".join(partes)
 
 
 def formatar_resumo_rapido(ctx: dict) -> str:
@@ -131,51 +193,64 @@ def formatar_resumo_rapido(ctx: dict) -> str:
 def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
     msg = (texto_usuario or "").strip()
     if not msg:
-        return "Pode perguntar sobre o nível do Rio Tubarão, chuvas na bacia ou usar /agora, /estacoes e /status."
+        return "Pode perguntar sobre o nível do Rio Tubarão, clima/chuva nas cidades da bacia ou usar /agora, /estacoes e /status."
 
     ctx = ctx if ctx is not None else coletar_contexto_atual()
     cmd = msg.lower().split()[0]
 
     if cmd in ("/start", "/ajuda", "/help"):
         return (
-            "👋 Olá! Sou o assistente do <b>ARCTURUS CLIMATIK</b>.\n"
-            "Você pode me perguntar em linguagem normal como está o rio ou a chuva na bacia, "
-            "ou usar:\n• /agora — nível atual e chuva\n• /estacoes — chuva por cidade\n• /status — saúde do sistema"
+            "👋 Olá! Sou a <b>Gm</b>, assistente do <b>ARCTURUS CLIMATIK</b>.\n"
+            "Pode conversar comigo normalmente (ex.: <i>'Como está o clima em São Ludgero agora?'</i> ou <i>'Tem risco de cheia hoje?'</i>) "
+            "ou usar:\n• /agora — panorama imediato\n• /estacoes — chuva nas estações DCSC\n• /status — saúde do sistema"
         )
     if cmd == "/agora":
         return formatar_resumo_rapido(ctx)
     if cmd == "/estacoes":
         if not ctx["estacoes"]:
             return "📡 Sem leitura recente das estações da Defesa Civil SC no momento."
-        itens = "\n".join(f"• {nome}: <b>{ch:.1f} mm</b> (24h)" for nome, ch in ctx["estacoes"])
-        return f"🌧️ <b>Chuva nas Estações da Bacia (24h)</b>\n{itens}"
+        itens = []
+        for e in ctx["estacoes"]:
+            if isinstance(e, dict):
+                itens.append(f"• {e['nome']}: <b>{e['ch24']:.1f} mm</b> (24h) · {e['ch1']:.1f} mm (1h)")
+            else:
+                itens.append(f"• {e[0]}: <b>{e[1]:.1f} mm</b> (24h)")
+        return "🌧️ <b>Chuva nas Estações da Bacia (Defesa Civil SC)</b>\n" + "\n".join(itens)
     if cmd == "/status":
         llm_ok = servidor_local_disponivel(timeout=1.5)
         return (
             f"⚙️ <b>Status ARCTURUS</b>\n"
             f"• Última leitura cota: {ctx['ts_leitura'] or 'N/D'}\n"
+            f"• Cidades com previsão carregada: {len(ctx['previsao_cidades'])}\n"
             f"• Motor local Gemma 4 (8080): {'🟢 Online' if llm_ok else '🔴 Offline'}"
         )
 
-    if not servidor_local_disponivel(timeout=1.5):
+    if not servidor_local_disponivel(timeout=2.0):
         return formatar_resumo_rapido(ctx)
 
+    destaque = _extrair_destaque_cidade(msg, ctx)
+    est_resumo = ", ".join(
+        f"{e['nome']}: {e['ch24']:.1f}mm/24h" if isinstance(e, dict) else f"{e[0]}: {e[1]:.1f}mm/24h"
+        for e in ctx["estacoes"]
+    )
     fatos = (
-        f"Data/hora: {ctx['hora']}. "
-        f"Nível do Rio Tubarão na ERAB: {ctx['cota_cm']} cm ({(ctx['cota_cm'] or 0)/100:.2f} m), "
-        f"velocidade: {ctx['vz_cm_h']:+.1f} cm/h (cota de atenção oficial é 350 cm / 3,50 m). "
-        f"Chuva 24h por estação: {ctx['estacoes']}. "
-        f"Projeções experimentais (variação): {ctx['previsoes_cm']}. "
+        f"Agora: {ctx['hora']}. "
+        f"{('Destaque da cidade perguntada: ' + destaque + ' ') if destaque else ''}"
+        f"Rio Tubarão na ERAB: {ctx['cota_cm']} cm ({(ctx['cota_cm'] or 0)/100:.2f} m), "
+        f"variação {ctx['vz_cm_h']:+.1f} cm/h (atenção oficial começa em 350 cm / 3,50 m). "
+        f"Estações DCSC (24h): {est_resumo or 'sem leitura'}. "
+        f"Projeções experimentais: {ctx['previsoes_cm']}. "
+        f"Maré Laguna: {ctx['mare_m']} m. "
         f"Alertas oficiais locais: {ctx['alertas_locais'] or 'nenhum'}."
     )
     sistema = (
-        "Você é o assistente comunitário do ARCTURUS CLIMATIK na Bacia do Rio Tubarão (SC). "
-        "Responda em português simples, acolhedor e claro para qualquer morador entender (criança, adulto ou idoso). "
-        "Use APENAS os números fornecidos nos fatos abaixo, sem inventar nada e sem jargão técnico. "
-        "Sempre converta centímetros em metros quando falar do nível do rio e lembre que em caso de emergência deve-se ligar 199 (Defesa Civil) ou 193 (Bombeiros)."
+        "Você é a Gm, assistente humana e inteligente do ARCTURUS CLIMATIK na Bacia do Rio Tubarão (SC). "
+        "Converse naturalmente em português claro e acolhedor, como alguém explicando para um morador no WhatsApp/Telegram. "
+        "NÃO copie listas engessadas; responda diretamente à pergunta do usuário em 1 a 3 parágrafos curtos usando APENAS os fatos reais fornecidos. "
+        "Converta centímetros em metros quando citar o rio e, se perguntarem sobre risco/emergência, lembre dos telefones 199 (Defesa Civil) e 193 (Bombeiros)."
     )
-    prompt = f"Fatos reais da bacia agora:\n{fatos}\n\nPergunta do morador: {msg}"
-    resposta_llm = consultar_llm_local(prompt=prompt, system_prompt=sistema, temperature=0.2, max_tokens=280, timeout=60.0)
+    prompt = f"Dados auditados do ARCTURUS neste instante:\n{fatos}\n\nMensagem do usuário: {msg}"
+    resposta_llm = consultar_llm_local(prompt=prompt, system_prompt=sistema, temperature=0.35, max_tokens=320, timeout=90.0)
     return resposta_llm or formatar_resumo_rapido(ctx)
 
 
@@ -194,7 +269,7 @@ def main() -> None:
     if not token or not chat_autorizado:
         raise SystemExit("[ERRO] TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID ausente no .env")
 
-    print(f"[BOT-GM] Iniciado em {datetime.now():%Y-%m-%d %H:%M:%S} | chat_id={chat_autorizado}", flush=True)
+    print(f"[BOT-GM] Iniciado (v2 conversacional) em {datetime.now():%Y-%m-%d %H:%M:%S} | chat_id={chat_autorizado}", flush=True)
     offset = 0
     while True:
         try:
@@ -207,6 +282,10 @@ def main() -> None:
                 if not texto or chat_id != chat_autorizado:
                     continue
                 print(f"[BOT-GM] Pergunta recebida: {texto!r}", flush=True)
+                try:
+                    tg_request(token, "sendChatAction", {"chat_id": chat_autorizado, "action": "typing"}, timeout=5)
+                except Exception:
+                    pass
                 resposta = responder_mensagem(texto)
                 tg_request(
                     token,
