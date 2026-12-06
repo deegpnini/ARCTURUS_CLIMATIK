@@ -97,7 +97,7 @@ def coletar_contexto_atual() -> dict:
             if isinstance(cidades_dict, dict):
                 for cid, dados_cid in cidades_dict.items():
                     if isinstance(dados_cid, dict) and any(k in dados_cid for k in ("hoje", "amanha", "depois_amanha")):
-                        ctx["previsao_cidades"][cid] = dados_cid
+                        ctx.get("previsao_cidades", {})[cid] = dados_cid
         except Exception:
             pass
 
@@ -151,7 +151,7 @@ def _extrair_destaque_cidade(msg: str, ctx: dict) -> str:
             if isinstance(est, dict):
                 rio_str = f", nível local {est['rio_m']} m" if est.get("rio_m") is not None else ""
                 partes.append(f"Estação DCSC {nome_est}: chuva 1h={est['ch1']:.1f} mm, 24h={est['ch24']:.1f} mm{rio_str}.")
-    for cid, d_cid in ctx["previsao_cidades"].items():
+    for cid, d_cid in ctx.get("previsao_cidades", {}).items():
         if _norm(cid.replace("_", " ")) in msg_n:
             h = d_cid.get("hoje") or {}
             a = d_cid.get("amanha") or {}
