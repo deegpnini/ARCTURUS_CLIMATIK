@@ -558,8 +558,30 @@ def anexar_remanso_lagunar(texto_msg: str) -> str:
         pass
     return texto_msg
 
+def anexar_contingencia_llm_local(texto_msg: str, prev_html: str) -> str:
+    """Usa o Gemma 4 local (127.0.0.1:8080) apenas quando a previsão externa está indisponível."""
+    if "Previsão meteorológica indisponível" not in (prev_html or ""):
+        return texto_msg
+    try:
+        from src.relatorios.llm_local import servidor_local_disponivel, sintetizar_situacao_bacia
+        if not servidor_local_disponivel(timeout=1.5):
+            return texto_msg
+        resumo_entrada = (
+            f"Cota atual ERAB: {cota_atual:.1f} cm ({tendencia}). "
+            f"Chuva 24h observada na bacia: {chuva_24h:.1f} mm."
+        )
+        sintese = sintetizar_situacao_bacia(resumo_entrada)
+        if sintese:
+            nota = f"🤖 <b>Contingência offline (Gemma 4 local):</b> {sintese}"
+            return texto_msg.rstrip() + "\n\n" + nota
+    except Exception as exc_llm:
+        print(f"[AVISO] Fallback LLM local ignorado: {exc_llm}")
+    return texto_msg
+
+
 msg = anexar_contexto_defesa_civil(msg)
 msg = anexar_remanso_lagunar(msg)
+msg = anexar_contingencia_llm_local(msg, previsao_html)
 
 if DRY_RUN:
     print("=== DRY-RUN: MENSAGEM QUE SERÁ ENVIADA AO TELEGRAM ===")
