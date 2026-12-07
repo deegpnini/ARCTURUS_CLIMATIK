@@ -1345,11 +1345,11 @@ def serve_layout():
                 dbc.ButtonGroup([
                     dbc.Button(f"🌐 Todas ({len(carregar_cameras_ativas())})", id="btn-cam-todas", color="info", size="sm"),
                 ], className="mb-3 flex-wrap"),
-                dcc.Store(id="camera-aba-store", data="BACIA_TUBARAO"),
+                dcc.Store(id="camera-aba-store", data="TODAS"),
                 dcc.Store(id="camera-selecionada-store", data=None),
                 html.Div(id="player-camera-sob-demanda", children=renderizar_player_selecionado(None)),
                 dcc.Store(id="players-ativos-store", data=["cam_000"]),
-                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("BACIA_TUBARAO", ["cam_000"])),
+                html.Div(id="grade-cameras-ao-vivo", children=renderizar_grade_cameras("TODAS", ["cam_000"])),
             ], id="secao-ac-vision", className="mt-2 mb-4"),
         ], width=12),
     ]),

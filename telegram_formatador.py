@@ -175,19 +175,24 @@ def formatar_resumo_previsao(
 
 
 def buscar_alertas_inmet():
-    """Busca alertas oficiais do INMET para a região da bacia."""
-    import requests
+    """Avisos oficiais INMET da região da bacia, lidos de data/avisos_ativos.json (coletor a cada 15 min)."""
+    import json, unicodedata
+    from datetime import datetime
+    from pathlib import Path
     try:
-        url = "https://apiprevmet3.inmet.gov.br/avisos"
-        r = requests.get(url, timeout=10)
-        if r.status_code == 200:
-            dados = r.json()
-            alertas = [a for a in dados if "SC" in str(a.get("estados", ""))]
-            if alertas:
-                return alertas[0].get("titulo", "Alerta ativo")
-        return "Sem alertas ativos no momento"
+        f = Path(__file__).resolve().parent / "data" / "avisos_ativos.json"
+        idade = (datetime.now().timestamp() - f.stat().st_mtime) / 60
+        if idade > 180:
+            return "Avisos INMET desatualizados (%.1f h). Consulte a Defesa Civil (199)" % (idade / 60)
+        norm = lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
+        reg = {"sul catarinense", "grande florianopolis"}
+        av = json.loads(f.read_text(encoding="utf-8")).get("avisos", [])
+        sel = [a for a in av if any(norm(r.get("mesorregiao", "")) in reg for r in a.get("regioes", []))]
+        if sel:
+            return "; ".join("%s (%s) até %s" % (a.get("evento"), a.get("severidade"), str(a.get("fim", ""))[:16]) for a in sel)
+        return "Nenhum aviso INMET vigente para a região da bacia (consultado há %d min)" % idade
     except Exception:
-        return "Sem alertas ativos no momento"
+        return "Avisos INMET indisponíveis. Consulte a Defesa Civil (199)"
 
 
 def formatar_boletim(dados: dict) -> str:

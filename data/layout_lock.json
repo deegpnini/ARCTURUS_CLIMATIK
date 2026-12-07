@@ -1,18 +1,19 @@
 {
   "registrado_em": "2026-12-04T22:22:50-03:00",
-  "politica": "Estilo/layout do Dash congelado; alteracoes permitidas apenas em cameras via data/cameras_publicas.json",
+  "politica": "Estilo/layout do Dash congelado apos remocao do botao Play (apenas Tela Cheia e embeds diretos); alteracoes futuras apenas em cameras via data/cameras_publicas.json",
   "arquivos": {
     "app_dash.py": {
-      "sha256": "ced09991adcd1212377ad7c5d6eb73dd9ddbaeee2c676d5d0589478146f88a17",
+      "sha256": "be337cda3fd6df7a1bcfca02f4c1e443529254210699a40f94a7283368daa1e3",
       "linhas": 1874
     },
     "src/relatorios/cameras_dashboard.py": {
-      "sha256": "5aa94eee431712ace5e5e664bd9769bd346b2034d3dd9a51e43539ca1b1482a9",
-      "linhas": 241
+      "sha256": "8e5219ff8d2e30cd52a05563003312253a23f6efe19cc84239bac124fde5a646",
+      "linhas": 202
     }
   },
   "catalogo_cameras": {
-    "total_registros": 16,
-    "total_ativas": 16
-  }
+    "total_registros": 29,
+    "total_ativas": 28
+  },
+  "atualizado_em": "2026-12-05T12:17:13-03:00"
 }

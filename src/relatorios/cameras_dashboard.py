@@ -106,7 +106,6 @@ def _player_embed(cam: dict, altura: str = "210px"):
 
 
 def renderizar_grade_cameras(aba_ativa: str = "TODAS", players_ativos: list[str] | None = None):
-    ativos_set = list(dict.fromkeys(players_ativos or []))[-MAX_PLAYERS_SIMULTANEOS:]
     cams = filtrar_cameras_por_aba(aba_ativa)
     if not cams:
         return dbc.Alert(
@@ -117,42 +116,13 @@ def renderizar_grade_cameras(aba_ativa: str = "TODAS", players_ativos: list[str]
 
     cards = []
     for c in cams:
-        cid = str(c.get("id", ""))
         eh_web = _is_web_oficial(c)
         reg = c.get("regiao_arcturus", "BACIA_TUBARAO")
         reg_nome, reg_cor = REGIOES_LABEL.get(reg, (reg, "secondary"))
         estado = (c.get("estado") or "SC").upper()
         tipo = (c.get("tipo") or "visual").upper()
         url_externa = c.get("url_web") if eh_web else c.get("url_youtube", "#")
-        rodando = cid in ativos_set
-        thumb = thumbnail_camera(c)
-
-        if rodando:
-            visual_box = _player_embed(c, altura="210px")
-        elif thumb:
-            visual_box = html.Img(
-                src=thumb,
-                alt=f"{c.get('municipio', '')} - {c.get('canal', '')}",
-                style={
-                    "width": "100%",
-                    "height": "210px",
-                    "objectFit": "cover",
-                    "borderRadius": "6px",
-                    "backgroundColor": "#111827",
-                },
-            )
-        else:
-            visual_box = html.Div(
-                f"📡 {c.get('canal', 'Fonte Oficial ERAB')} — Clique em Play para abrir",
-                className="d-flex align-items-center justify-content-center text-info small fw-bold text-center px-2",
-                style={
-                    "width": "100%",
-                    "height": "210px",
-                    "borderRadius": "6px",
-                    "backgroundColor": "#111827",
-                    "border": "1px solid #0dcaf0",
-                },
-            )
+        visual_box = _player_embed(c, altura="210px")
 
         card = dbc.Col(
             dbc.Card(
@@ -160,29 +130,20 @@ def renderizar_grade_cameras(aba_ativa: str = "TODAS", players_ativos: list[str]
                     html.Div([
                         dbc.Badge(f"{estado} • {tipo}", color="dark", className="me-1 border border-secondary"),
                         dbc.Badge(reg_nome, color=reg_cor, className="me-1"),
-                        dbc.Badge("● AO VIVO" if rodando else "PAUSADO", color="danger" if rodando else "secondary", className="float-end"),
+                        dbc.Badge("● AO VIVO", color="danger", className="float-end"),
                     ], className="mb-2"),
                     html.H6(f"{c.get('municipio', '')} — {c.get('canal', '')}", className="text-white fw-bold mb-2 text-truncate"),
                     html.Div(visual_box, className="mb-2"),
                     html.P(c.get("notas", ""), className="text-muted small mb-2", style={"minHeight": "34px"}),
-                    dbc.ButtonGroup([
-                        dbc.Button(
-                            "⏹ Parar" if rodando else "▶ Play",
-                            id={"type": "btn-toggle-player", "index": cid},
-                            color="warning" if rodando else "info",
-                            size="sm",
-                            className="fw-bold",
-                        ),
-                        html.A(
-                            "⛶ Tela Cheia",
-                            href=url_externa or "#",
-                            target="_blank",
-                            rel="noopener noreferrer",
-                            className="btn btn-sm btn-outline-info",
-                        ),
-                    ], className="w-100"),
+                    html.A(
+                        "⛶ Tela Cheia",
+                        href=url_externa or "#",
+                        target="_blank",
+                        rel="noopener noreferrer",
+                        className="btn btn-sm btn-outline-info w-100",
+                    ),
                 ]),
-                className="bg-dark h-100 " + ("border-info shadow" if eh_web or rodando else "border-secondary"),
+                className="bg-dark h-100 " + ("border-info shadow" if eh_web else "border-secondary"),
             ),
             xs=12, md=6, lg=4, className="mb-3",
         )
