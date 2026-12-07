@@ -24,7 +24,7 @@ def localizar_municipio(texto: str, mapa: dict[str, dict] | None = None) -> dict
     mapa = mapa if mapa is not None else carregar_mapa()
     if not mapa:
         return None
-    texto_norm = f" {_norm(texto)} "
+    texto_norm = f" {_norm(texto).replace('-', ' ')} "
     # Prioriza nomes mais longos para evitar match parcial (ex.: "sao ludgero" antes de "ludgero")
     for chave in sorted(mapa.keys(), key=len, reverse=True):
         if f" {chave} " in texto_norm or _norm(texto) == chave:

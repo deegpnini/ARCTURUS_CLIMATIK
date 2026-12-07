@@ -22,7 +22,7 @@ POLOS_PR_RS = [
     ("Maringá", "PR", "Norte Central Paranaense"),
     ("Cascavel", "PR", "Oeste Paranaense"),
     ("Foz do Iguaçu", "PR", "Oeste Paranaense"),
-    ("Ponta Grossa", "PR", "Campos Gerais"),
+    ("Ponta Grossa", "PR", "Centro Oriental Paranaense"),
     ("Guarapuava", "PR", "Centro-Sul Paranaense"),
     ("Paranaguá", "PR", "Metropolitana de Curitiba"),
     ("Porto Alegre", "RS", "Metropolitana de Porto Alegre"),
@@ -38,7 +38,7 @@ POLOS_PR_RS = [
 
 def norm(txt: str) -> str:
     s = unicodedata.normalize("NFKD", str(txt or "")).encode("ascii", "ignore").decode("ascii")
-    return " ".join(s.lower().strip().split())
+    return " ".join(s.lower().replace("-", " ").strip().split())
 
 
 def buscar_municipios_sc_ibge() -> list[tuple[str, str]]:

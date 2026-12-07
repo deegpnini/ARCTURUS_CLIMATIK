@@ -331,7 +331,7 @@ def _localizar_municipios_no_texto(texto: str) -> list[dict]:
     mapa = carregar_mapa()
     if not mapa:
         return []
-    texto_norm = f" {_norm(texto)} "
+    texto_norm = f" {_norm(texto).replace('-', ' ')} "
     encontrados = []
     vistos = set()
     for chave in sorted(mapa.keys(), key=len, reverse=True):
@@ -475,7 +475,7 @@ def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
         analise["alertas"] = resumo_muns
 
     fallback_direto = (
-        _formatar_resposta_municipios(fora_bacia, ctx)
+        (_formatar_resposta_municipios(municipios, ctx) + (f"\n\n🌊 <b>Rio Tubarão (ERAB):</b> {analise['rio']}" if any(m.get("na_bacia_tubarao") for m in municipios) else ""))
         if fora_bacia
         else (
             f"📍 <b>{analise['local']}</b> ({analise['hora']})\n"
@@ -484,7 +484,8 @@ def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
             f"• <b>Rio Tubarão:</b> {analise['rio']}\n"
             f"• <b>Hoje:</b> {analise['prev_hoje']}\n"
             f"• <b>Amanhã:</b> {analise['prev_amanha']}\n"
-            f"• <b>Alertas:</b> {analise['alertas']}"
+            f"• <b>Alertas:</b> {analise['alertas']}\n"
+            f"• <b>Dados:</b> {'completos' if analise['dados_ok'] else 'INCOMPLETOS — ' + '; '.join(analise['falhas'])}"
         )
     )
 

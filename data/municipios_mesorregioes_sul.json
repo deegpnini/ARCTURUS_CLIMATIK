@@ -581,11 +581,11 @@
     "mesorregiao": "Grande Florianópolis",
     "na_bacia_tubarao": false
   },
-  "grao-para": {
+  "grao para": {
     "municipio": "Grão-Pará",
     "uf": "SC",
     "mesorregiao": "Sul Catarinense",
-    "na_bacia_tubarao": false
+    "na_bacia_tubarao": true
   },
   "gravatal": {
     "municipio": "Gravatal",
@@ -1802,7 +1802,7 @@
   "ponta grossa": {
     "municipio": "Ponta Grossa",
     "uf": "PR",
-    "mesorregiao": "Campos Gerais",
+    "mesorregiao": "Centro Oriental Paranaense",
     "na_bacia_tubarao": false
   },
   "guarapuava": {
