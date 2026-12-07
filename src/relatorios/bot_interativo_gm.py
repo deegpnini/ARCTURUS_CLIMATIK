@@ -10,7 +10,10 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+from src.relatorios.consulta_mesorregiao import consultar_avisos_por_texto, localizar_municipio
 from src.relatorios.llm_local import consultar_llm_local, servidor_local_disponivel
+from src.relatorios.avisos_nivel import classificar_avisos, formatar_aviso
+from src.relatorios.consulta_mesorregiao import avisos_estruturados
 
 BASE = Path(__file__).resolve().parents[2]
 
@@ -67,6 +70,8 @@ def coletar_contexto_atual() -> dict:
                 ctx["ts_leitura"] = row[0].strftime("%d/%m %H:%M") if hasattr(row[0], "strftime") else str(row[0])
                 ctx["cota_cm"] = float(row[1])
                 ctx["vz_cm_h"] = float(row[2])
+                if hasattr(row[0], "tzinfo"):
+                    ctx["idade_cota_min"] = (datetime.now(row[0].tzinfo) - row[0]).total_seconds() / 60
 
             cur.execute(
                 "SELECT DISTINCT ON (horizonte) horizonte, y_score FROM predicoes_shadow "
@@ -145,6 +150,18 @@ def coletar_contexto_atual() -> dict:
         except Exception:
             pass
 
+    _age = lambda f: (datetime.now().timestamp() - f.stat().st_mtime) / 60 if f.exists() else None
+    ctx["idade_dc_min"] = _age(dc_file)
+    ctx["idade_prev_min"] = _age(prev_file)
+    ctx["avisos_inmet"] = []
+    ctx["idade_avisos_min"] = None
+    av_file = BASE / "data" / "avisos_ativos.json"
+    if av_file.exists():
+        try:
+            ctx["avisos_inmet"] = json.loads(av_file.read_text(encoding="utf-8")).get("avisos", [])
+            ctx["idade_avisos_min"] = _age(av_file)
+        except Exception:
+            pass
     return ctx
 
 
@@ -204,27 +221,72 @@ def sintetizar_boletim_cruzado(msg: str, ctx: dict) -> dict:
         tend_am = "instabilidade/chuva prevista" if ch_am >= 5.0 else "tempo mais firme com chuva fraca/isolada"
         prev_amanha_txt = f"{amanha.get('temp_min', '?')}°C a {amanha.get('temp_max', '?')}°C, chuva {ch_am:.1f} mm ({tend_am})"
     else:
-        prev_amanha_txt = "sem mudança brusca sinalizada nos alertas"
+        prev_amanha_txt = "previsão numérica de amanhã indisponível (isso não significa ausência de risco)"
 
-    ha_risco = (
-        ch1 >= 15.0
-        or ch24 >= 40.0
-        or (cota is not None and cota >= 350)
-        or bool(ctx.get("alertas_locais"))
-        or (amanha and float(amanha.get("chuva") or 0.0) >= 20.0)
-    )
+    falhas = []
+    ic = ctx.get("idade_cota_min")
+    if cota is None:
+        falhas.append("cota do rio sem leitura")
+    elif ic is not None and ic > 90:
+        falhas.append(f"cota do rio desatualizada ({ic/60:.1f} h)")
+    idc = ctx.get("idade_dc_min")
+    if not ctx.get("estacoes"):
+        falhas.append("chuva das estações sem dado")
+    elif idc is not None and idc > 90:
+        falhas.append(f"chuva das estações desatualizada ({idc/60:.1f} h)")
+    ip = ctx.get("idade_prev_min")
+    if ip is None or ip > 1080:
+        falhas.append("previsão ausente ou com mais de 18 h")
+
+    if not amanha:
+        falhas.append("previsão de amanhã ausente")
+
+    av_vig, av_prox, nivel_av, av_ilegiveis = classificar_avisos(
+        ctx.get("avisos_inmet", []), ["Sul Catarinense", "Grande Florianópolis"], datetime.now())
+    if av_ilegiveis:
+        falhas.append(f"{av_ilegiveis} aviso(s) INMET da região com data ou severidade ilegível")
+    iav = ctx.get("idade_avisos_min")
+    if iav is None or iav > 180:
+        falhas.append("avisos oficiais INMET ausentes ou desatualizados")
+
+    motivos = []
+    if ch1 >= 15.0:
+        motivos.append(f"chuva de {ch1:.1f} mm na última hora")
+    if ch24 >= 40.0:
+        motivos.append(f"chuva de {ch24:.1f} mm em 24h")
+    if cota is not None and cota >= 350:
+        motivos.append(f"cota do rio em {cota:.0f} cm")
+    if ctx.get("alertas_locais"):
+        motivos.append("alerta local ativo")
+    if amanha and float(amanha.get("chuva") or 0.0) >= 20.0:
+        motivos.append("chuva forte prevista para amanhã")
+    if nivel_av >= 2:
+        motivos.append("aviso INMET laranja/vermelho vigente")
+    ha_risco = bool(motivos)
+    atencao = (not ha_risco) and (nivel_av == 1 or bool(av_prox))
+
+    partes = []
+    if av_vig:
+        partes.append("VIGENTES: " + "; ".join(formatar_aviso(x) for x in av_vig))
+    if av_prox:
+        partes.append("PRÓXIMOS 72h: " + "; ".join(formatar_aviso(x) for x in av_prox))
+    partes += list(ctx.get("alertas_locais") or [])
 
     return {
+        "falhas": falhas,
+        "dados_ok": not falhas,
         "local": cidade_alvo,
         "hora": ctx.get("hora"),
-        "chuva_obs": f"{ch1:.1f} mm (1h) / {ch24:.1f} mm (24h)",
+        "chuva_obs": f"{ch1:.1f} mm (1h) / {ch24:.1f} mm (24h)" if ctx.get("estacoes") else "SEM DADO",
         "solo": solo,
         "rio": rio_txt,
         "prev_hoje": prev_hoje_txt,
         "prev_amanha": prev_amanha_txt,
         "mare": f"{ctx['mare_m']:+.2f} m em Laguna" if ctx.get("mare_m") is not None else "normal",
-        "alertas": "; ".join(ctx["alertas_locais"]) if ctx.get("alertas_locais") else "nenhum alerta ativo",
+        "alertas": " | ".join(partes) or "nenhum aviso INMET vigente ou previsto (72h) para a região",
         "ha_risco": ha_risco,
+        "atencao": atencao,
+        "motivos": motivos,
     }
 
 
@@ -241,16 +303,126 @@ def formatar_resumo_rapido(ctx: dict) -> str:
     linhas = [
         f"🌊 <b>ARCTURUS · Panorama Agora</b> ({ctx['hora']})",
         f"• <b>Rio Tubarão (ERAB):</b> {cota_txt} ({tend})",
-        f"• <b>Maior chuva 24h na bacia:</b> {ctx['chuva_max_24h']:.1f} mm",
+        f"• <b>Maior chuva 24h na bacia:</b> " + (f"{ctx['chuva_max_24h']:.1f} mm" if ctx.get("estacoes") else "SEM DADO"),
     ]
     if ctx["previsoes_cm"]:
         prev_txt = " | ".join(f"{h}: {v:+.0f} cm" for h, v in sorted(ctx["previsoes_cm"].items()))
         linhas.append(f"• <b>Tendência experimental:</b> {prev_txt}")
-    if ctx["alertas_locais"]:
-        linhas.append("⚠️ <b>Aviso regional:</b> " + "; ".join(ctx["alertas_locais"]))
-    else:
-        linhas.append("✅ Sem alertas oficiais ativos para a Bacia do Tubarão.")
+    av_vig_r, av_prox_r, _nv_r, _ileg_r = classificar_avisos(
+        ctx.get("avisos_inmet", []), ["Sul Catarinense", "Grande Florianópolis"], datetime.now())
+    av = av_vig_r + av_prox_r
+    iav = ctx.get("idade_avisos_min")
+    for x in av_vig_r:
+        linhas.append(f"⚠️ <b>INMET vigente:</b> {formatar_aviso(x)}")
+    for x in av_prox_r:
+        linhas.append(f"🔔 <b>INMET previsto:</b> {formatar_aviso(x)}")
+    for t in ctx.get("alertas_locais") or []:
+        linhas.append(f"⚠️ <b>Aviso regional:</b> {t}")
+    if iav is None or iav > 180:
+        linhas.append("❓ Avisos oficiais do INMET indisponíveis ou desatualizados. Consulte a Defesa Civil (199).")
+    elif not av and not ctx.get("alertas_locais"):
+        linhas.append("✅ Nenhum aviso INMET vigente para a região da bacia (consultado há %d min)." % iav)
     linhas.append("\n<i>Informativo. Emergência: Defesa Civil 199 · Bombeiros 193.</i>")
+    return "\n".join(linhas)
+
+
+def _localizar_municipios_no_texto(texto: str) -> list[dict]:
+    from src.relatorios.consulta_mesorregiao import carregar_mapa
+    mapa = carregar_mapa()
+    if not mapa:
+        return []
+    texto_norm = f" {_norm(texto)} "
+    encontrados = []
+    vistos = set()
+    for chave in sorted(mapa.keys(), key=len, reverse=True):
+        if f" {chave} " in texto_norm or _norm(texto) == chave:
+            info = mapa[chave]
+            ident = (info.get("municipio"), info.get("uf"), info.get("mesorregiao"))
+            if ident not in vistos:
+                vistos.add(ident)
+                encontrados.append(info)
+    return encontrados
+
+
+def _icone_evento_inmet(texto_aviso: str) -> str:
+    t = _norm(texto_aviso)
+    if "tempestade" in t:
+        return "⛈️"
+    if "chuvas intensas" in t or "chuva" in t or "acumulado" in t:
+        return "🌧️"
+    if "vendaval" in t or "vento" in t:
+        return "💨"
+    if "granizo" in t:
+        return "🧊"
+    if "nenhum aviso" in t:
+        return "✅"
+    return "⚠️"
+
+
+def _formatar_data_br(data_iso: str) -> str:
+    s = str(data_iso or "").strip()[:16]
+    try:
+        dt = datetime.strptime(s, "%Y-%m-%d %H:%M")
+        return dt.strftime("%d/%m/%Y %H:%M")
+    except Exception:
+        return s
+
+
+def _formatar_item_aviso(texto_aviso: str) -> str:
+    icone = _icone_evento_inmet(texto_aviso)
+    # Formato esperado: "Tempestade (Perigo Potencial) até 2026-12-07 23:59"
+    if " até " in texto_aviso and "(" in texto_aviso and ")" in texto_aviso:
+        cab, validade = texto_aviso.rsplit(" até ", 1)
+        evento, resto = cab.split("(", 1)
+        severidade = resto.rstrip(")").strip()
+        val_br = _formatar_data_br(validade)
+        return f"• {icone} <b>{evento.strip()}</b> ({severidade}) · até {val_br}"
+    return f"• {icone} <b>{texto_aviso}</b>"
+
+
+def _formatar_resposta_municipios(municipios: list[dict], ctx: dict) -> str:
+    hora = ctx.get("hora") or datetime.now().strftime("%d/%m/%Y · %H:%M")
+    linhas = [
+        "⛈️ <b>ALERTA INMET · CONSULTA REGIONAL</b>",
+        f"🕒 {hora}",
+        "",
+    ]
+    nivel_geral, tem_proximo, falha_regional = 0, False, False
+    for info in municipios:
+        mun = info["municipio"]
+        uf = info["uf"]
+        meso = info["mesorregiao"]
+        r = avisos_estruturados(mun)
+        linhas.append(f"📍 <b>{mun}/{uf}</b> ({meso})")
+        if r["status"] != "ok":
+            falha_regional = True
+            txt = "indisponíveis" if r["status"] == "indisponivel" else "desatualizados"
+            linhas.append(f"• ⚠️ Avisos INMET {txt}: não é possível dizer que não há aviso.")
+        else:
+            nivel_geral = max(nivel_geral, r["nivel"])
+            if r["proximos"]:
+                tem_proximo = True
+            for x in r["vigentes"]:
+                linhas.append(f"• {_icone_evento_inmet(x['evento'])} <b>VIGENTE:</b> {formatar_aviso(x)}")
+            for x in r["proximos"]:
+                linhas.append(f"• {_icone_evento_inmet(x['evento'])} <b>PRÓXIMO:</b> {formatar_aviso(x)}")
+            if not r["vigentes"] and not r["proximos"]:
+                linhas.append("• ✅ Nenhum aviso INMET vigente ou previsto (72h)")
+            if r["ilegiveis"]:
+                linhas.append(f"• ⚠️ {r['ilegiveis']} aviso(s) com data ou severidade ilegível")
+        linhas.append("")
+
+    if nivel_geral >= 2:
+        linhas.append("🛡️ <b>O que fazer:</b> Aviso laranja/vermelho vigente. Proteja família, pets e residência; evite áreas de risco; acompanhe a Defesa Civil.")
+    elif nivel_geral == 1 or tem_proximo:
+        linhas.append("🛡️ <b>O que fazer:</b> Fique atento e acompanhe os canais oficiais. Há aviso amarelo vigente ou aviso previsto para os próximos dias.")
+    elif falha_regional:
+        linhas.append("🛡️ <b>O que fazer:</b> Sem dado de aviso confiável agora; consulte a Defesa Civil (199) ou o site do INMET.")
+    else:
+        linhas.append("🛡️ <b>O que fazer:</b> Sem alerta ativo ou previsto; acompanhe os canais oficiais em caso de mudança no tempo.")
+    linhas.append("📞 <b>Emergência:</b> Defesa Civil <b>199</b> · Bombeiros <b>193</b>")
+    linhas.append("")
+    linhas.append("ℹ️ <i>Aviso oficial repassado do INMET por mesorregião. O nível do Rio Tubarão (ERAB) refere-se à Bacia do Rio Tubarão (SC).</i>")
     return "\n".join(linhas)
 
 
@@ -264,7 +436,7 @@ def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
 
     if cmd in ("/start", "/ajuda", "/help"):
         return (
-            "👋 Olá! Sou a <b>Gm</b>, assistente do <b>ARCTURUS CLIMATIK</b>.\n"
+            "👋 Olá! Sou a <b>A.C.</b>, assistente do <b>ARCTURUS CLIMATIK</b>.\n"
             "Pergunte naturalmente sobre o tempo, chuva, solo ou nível do rio em qualquer cidade da bacia "
             "(ex.: <i>'Como está o clima em São Ludgero agora?'</i>), ou use:\n"
             "• /agora — panorama imediato\n• /estacoes — estações Defesa Civil SC\n• /status — saúde do sistema"
@@ -290,9 +462,22 @@ def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
             f"• Motor local Gemma 4 (8080): {'🟢 Online' if llm_ok else '🔴 Offline'}"
         )
 
+    municipios = _localizar_municipios_no_texto(msg)
+    fora_bacia = [m for m in municipios if not m.get("na_bacia_tubarao")]
     analise = sintetizar_boletim_cruzado(msg, ctx)
-    if not servidor_local_disponivel(timeout=1.5):
-        return (
+
+    if fora_bacia:
+        resumo_muns = " | ".join(
+            f"{m['municipio']}/{m['uf']} ({m['mesorregiao']}): {consultar_avisos_por_texto(m['municipio'])}"
+            for m in fora_bacia
+        )
+        analise["local"] = ", ".join(f"{m['municipio']}/{m['uf']}" for m in fora_bacia)
+        analise["alertas"] = resumo_muns
+
+    fallback_direto = (
+        _formatar_resposta_municipios(fora_bacia, ctx)
+        if fora_bacia
+        else (
             f"📍 <b>{analise['local']}</b> ({analise['hora']})\n"
             f"• <b>Chuva observada (DCSC):</b> {analise['chuva_obs']}\n"
             f"• <b>Condição do solo:</b> {analise['solo']}\n"
@@ -301,27 +486,57 @@ def responder_mensagem(texto_usuario: str, ctx: dict | None = None) -> str:
             f"• <b>Amanhã:</b> {analise['prev_amanha']}\n"
             f"• <b>Alertas:</b> {analise['alertas']}"
         )
+    )
 
-    ficha_curta = (
-        f"Local: {analise['local']} | Data/hora: {analise['hora']}\n"
-        f"Chuva medida Defesa Civil SC: {analise['chuva_obs']} | Solo: {analise['solo']}\n"
-        f"Rio Tubarão: {analise['rio']} | Maré: {analise['mare']}\n"
-        f"Previsão hoje: {analise['prev_hoje']}\n"
-        f"Previsão amanhã: {analise['prev_amanha']}\n"
-        f"Alertas oficiais: {analise['alertas']} | Risco elevado: {'SIM' if analise['ha_risco'] else 'NÃO'}"
-    )
-    sistema = (
-        "Você é a Gm, assistente comunitária do ARCTURUS CLIMATIK na Bacia do Rio Tubarão (SC). "
-        "Escreva um boletim falado natural, caloroso e direto (2 parágrafos curtos, estilo rádio/WhatsApp comunitário) "
-        "cruzando APENAS os dados da ficha abaixo — NUNCA invente temperatura, vento ou umidade que não estejam escritos na ficha. "
-        "Fale a hora, como está o tempo/chuva agora, o estado do solo, a cota do rio em metros e o que esperar para amanhã. "
-        "Se Risco elevado = SIM, oriente a proteger família, pets e residência e cite 199 (Defesa Civil) e 193 (Bombeiros); "
-        "se Risco elevado = NÃO, tranquilize de forma acolhedora."
-    )
+    if fora_bacia:
+        return fallback_direto
+
+    if not servidor_local_disponivel(timeout=1.5):
+        return fallback_direto
+
+    if fora_bacia:
+        ficha_curta = (
+            f"Municípios consultados (fora da Bacia do Tubarão): {analise['local']} | Data/hora: {analise['hora']}\n"
+            f"Avisos INMET por mesorregião: {analise['alertas']}\n"
+            f"Observação: não atribua a cota do Rio Tubarão (ERAB) a municípios fora da bacia."
+        )
+        sistema = (
+            "Você é a A.C. (Arcturus Climatik), assistente comunitária do ARCTURUS CLIMATIK. "
+            "Responda de forma clara, direta e objetiva sobre os avisos vigentes do INMET e a mesorregião "
+            "dos municípios consultados, usando APENAS os dados da ficha. "
+            "Não atribua a leitura do Rio Tubarão a cidades fora da bacia. "
+            "Se houver aviso vigente, informe evento, severidade e validade, oriente proteger família, pets e residência "
+            "e cite Defesa Civil 199 e Bombeiros 193."
+        )
+    else:
+        ficha_curta = (
+            f"Local: {analise['local']} | Data/hora: {analise['hora']}\n"
+            f"Chuva medida Defesa Civil SC: {analise['chuva_obs']} | Solo: {analise['solo']}\n"
+            f"Rio Tubarão: {analise['rio']} | Maré: {analise['mare']}\n"
+            f"Previsão hoje: {analise['prev_hoje']}\n"
+            f"Previsão amanhã: {analise['prev_amanha']}\n"
+            f"Alertas oficiais: {analise['alertas']}\n"
+            f"Risco elevado: {'SIM' if analise['ha_risco'] else 'NÃO'} | Atenção: {'SIM' if analise.get('atencao') else 'NÃO'} | Motivos: {'; '.join(analise.get('motivos') or []) or 'nenhum'}\n"
+            f"Dados: {'COMPLETOS' if analise['dados_ok'] else 'INCOMPLETOS — ' + '; '.join(analise['falhas'])}"
+        )
+        sistema = (
+            "Você é a A.C. (Arcturus Climatik), assistente comunitária do ARCTURUS CLIMATIK na Bacia do Rio Tubarão (SC). "
+            "Escreva um boletim falado natural, caloroso e direto (2 parágrafos curtos, estilo rádio/WhatsApp comunitário) "
+            "cruzando APENAS os dados da ficha abaixo — NUNCA invente temperatura, vento ou umidade que não estejam escritos na ficha. "
+            "Fale a hora, como está o tempo/chuva agora, o estado do solo, a cota do rio em metros e o que esperar para amanhã. "
+            "Se Risco elevado = SIM, cite os Motivos da ficha e oriente a proteger família, pets e residência, citando 199 (Defesa Civil) e 193 (Bombeiros); "
+            "se Risco elevado = NÃO e Dados = COMPLETOS, tranquilize de forma acolhedora; "
+            "se Dados = INCOMPLETOS, diga com clareza o que está sem dado ou desatualizado, NÃO tranquilize e recomende consultar a Defesa Civil (199). "
+            "Não cite causas ou fenômenos que não estejam escritos na ficha. "
+            "Se Atenção = SIM e Risco elevado = NÃO, diga que há aviso oficial vigente ou previsto, cite evento, nível e validade, peça atenção sem alarmismo e NÃO diga risco elevado nem mande proteger a residência. "
+            "Se houver aviso do INMET em Alertas oficiais, informe evento, nível e validade, NÃO tranquilize e oriente consultar a Defesa Civil (199)."
+        )
+
     prompt = f"Ficha cruzada ARCTURUS:\n{ficha_curta}\n\nPergunta: {msg}"
-    resposta_llm = consultar_llm_local(prompt=prompt, system_prompt=sistema, temperature=0.3, max_tokens=240, timeout=75.0)
-    return resposta_llm or formatar_resumo_rapido(ctx)
-
+    resposta_llm = consultar_llm_local(prompt=prompt, system_prompt=sistema, temperature=0.25, max_tokens=512, timeout=75.0)
+    if resposta_llm:
+        resposta_llm = resposta_llm.replace("**", "")
+    return resposta_llm or fallback_direto
 
 def tg_request(token: str, metodo: str, params: dict, timeout: int = 35) -> dict:
     url = f"https://api.telegram.org/bot{token}/{metodo}"

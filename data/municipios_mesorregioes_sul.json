@@ -1,0 +1,1868 @@
+{
+  "abdon batista": {
+    "municipio": "Abdon Batista",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "abelardo luz": {
+    "municipio": "Abelardo Luz",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "agrolandia": {
+    "municipio": "Agrolândia",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "agronomica": {
+    "municipio": "Agronômica",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "agua doce": {
+    "municipio": "Água Doce",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "aguas de chapeco": {
+    "municipio": "Águas de Chapecó",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "aguas frias": {
+    "municipio": "Águas Frias",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "aguas mornas": {
+    "municipio": "Águas Mornas",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "alfredo wagner": {
+    "municipio": "Alfredo Wagner",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "alto bela vista": {
+    "municipio": "Alto Bela Vista",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "anchieta": {
+    "municipio": "Anchieta",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "angelina": {
+    "municipio": "Angelina",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "anita garibaldi": {
+    "municipio": "Anita Garibaldi",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "anitapolis": {
+    "municipio": "Anitápolis",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "antonio carlos": {
+    "municipio": "Antônio Carlos",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "apiuna": {
+    "municipio": "Apiúna",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "arabuta": {
+    "municipio": "Arabutã",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "araquari": {
+    "municipio": "Araquari",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ararangua": {
+    "municipio": "Araranguá",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "armazem": {
+    "municipio": "Armazém",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "arroio trinta": {
+    "municipio": "Arroio Trinta",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "arvoredo": {
+    "municipio": "Arvoredo",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ascurra": {
+    "municipio": "Ascurra",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "atalanta": {
+    "municipio": "Atalanta",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "aurora": {
+    "municipio": "Aurora",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "balneario arroio do silva": {
+    "municipio": "Balneário Arroio do Silva",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "balneario camboriu": {
+    "municipio": "Balneário Camboriú",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "balneario barra do sul": {
+    "municipio": "Balneário Barra do Sul",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "balneario gaivota": {
+    "municipio": "Balneário Gaivota",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "bandeirante": {
+    "municipio": "Bandeirante",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "barra bonita": {
+    "municipio": "Barra Bonita",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "barra velha": {
+    "municipio": "Barra Velha",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "bela vista do toldo": {
+    "municipio": "Bela Vista do Toldo",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "belmonte": {
+    "municipio": "Belmonte",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "benedito novo": {
+    "municipio": "Benedito Novo",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "biguacu": {
+    "municipio": "Biguaçu",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "blumenau": {
+    "municipio": "Blumenau",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "bocaina do sul": {
+    "municipio": "Bocaina do Sul",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "bombinhas": {
+    "municipio": "Bombinhas",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "bom jardim da serra": {
+    "municipio": "Bom Jardim da Serra",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "bom jesus": {
+    "municipio": "Bom Jesus",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "bom jesus do oeste": {
+    "municipio": "Bom Jesus do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "bom retiro": {
+    "municipio": "Bom Retiro",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "botuvera": {
+    "municipio": "Botuverá",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "braco do norte": {
+    "municipio": "Braço do Norte",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "braco do trombudo": {
+    "municipio": "Braço do Trombudo",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "brunopolis": {
+    "municipio": "Brunópolis",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "brusque": {
+    "municipio": "Brusque",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "cacador": {
+    "municipio": "Caçador",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "caibi": {
+    "municipio": "Caibi",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "calmon": {
+    "municipio": "Calmon",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "camboriu": {
+    "municipio": "Camboriú",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "capao alto": {
+    "municipio": "Capão Alto",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "campo alegre": {
+    "municipio": "Campo Alegre",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "campo belo do sul": {
+    "municipio": "Campo Belo do Sul",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "campo ere": {
+    "municipio": "Campo Erê",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "campos novos": {
+    "municipio": "Campos Novos",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "canelinha": {
+    "municipio": "Canelinha",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "canoinhas": {
+    "municipio": "Canoinhas",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "capinzal": {
+    "municipio": "Capinzal",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "capivari de baixo": {
+    "municipio": "Capivari de Baixo",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "catanduvas": {
+    "municipio": "Catanduvas",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "caxambu do sul": {
+    "municipio": "Caxambu do Sul",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "celso ramos": {
+    "municipio": "Celso Ramos",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "cerro negro": {
+    "municipio": "Cerro Negro",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "chapadao do lageado": {
+    "municipio": "Chapadão do Lageado",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "chapeco": {
+    "municipio": "Chapecó",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "cocal do sul": {
+    "municipio": "Cocal do Sul",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "concordia": {
+    "municipio": "Concórdia",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "cordilheira alta": {
+    "municipio": "Cordilheira Alta",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "coronel freitas": {
+    "municipio": "Coronel Freitas",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "coronel martins": {
+    "municipio": "Coronel Martins",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "corupa": {
+    "municipio": "Corupá",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "correia pinto": {
+    "municipio": "Correia Pinto",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "criciuma": {
+    "municipio": "Criciúma",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "cunha pora": {
+    "municipio": "Cunha Porã",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "cunhatai": {
+    "municipio": "Cunhataí",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "curitibanos": {
+    "municipio": "Curitibanos",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "descanso": {
+    "municipio": "Descanso",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "dionisio cerqueira": {
+    "municipio": "Dionísio Cerqueira",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "dona emma": {
+    "municipio": "Dona Emma",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "doutor pedrinho": {
+    "municipio": "Doutor Pedrinho",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "entre rios": {
+    "municipio": "Entre Rios",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ermo": {
+    "municipio": "Ermo",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "erval velho": {
+    "municipio": "Erval Velho",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "faxinal dos guedes": {
+    "municipio": "Faxinal dos Guedes",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "flor do sertao": {
+    "municipio": "Flor do Sertão",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "florianopolis": {
+    "municipio": "Florianópolis",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "formosa do sul": {
+    "municipio": "Formosa do Sul",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "forquilhinha": {
+    "municipio": "Forquilhinha",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "fraiburgo": {
+    "municipio": "Fraiburgo",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "frei rogerio": {
+    "municipio": "Frei Rogério",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "galvao": {
+    "municipio": "Galvão",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "garopaba": {
+    "municipio": "Garopaba",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "garuva": {
+    "municipio": "Garuva",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "gaspar": {
+    "municipio": "Gaspar",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "governador celso ramos": {
+    "municipio": "Governador Celso Ramos",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "grao-para": {
+    "municipio": "Grão-Pará",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "gravatal": {
+    "municipio": "Gravatal",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "guabiruba": {
+    "municipio": "Guabiruba",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "guaraciaba": {
+    "municipio": "Guaraciaba",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "guaramirim": {
+    "municipio": "Guaramirim",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "guaruja do sul": {
+    "municipio": "Guarujá do Sul",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "guatambu": {
+    "municipio": "Guatambú",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "herval d'oeste": {
+    "municipio": "Herval d'Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ibiam": {
+    "municipio": "Ibiam",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ibicare": {
+    "municipio": "Ibicaré",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ibirama": {
+    "municipio": "Ibirama",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "icara": {
+    "municipio": "Içara",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ilhota": {
+    "municipio": "Ilhota",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "imarui": {
+    "municipio": "Imaruí",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "imbituba": {
+    "municipio": "Imbituba",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "imbuia": {
+    "municipio": "Imbuia",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "indaial": {
+    "municipio": "Indaial",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "iomere": {
+    "municipio": "Iomerê",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ipira": {
+    "municipio": "Ipira",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ipora do oeste": {
+    "municipio": "Iporã do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ipuacu": {
+    "municipio": "Ipuaçu",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ipumirim": {
+    "municipio": "Ipumirim",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "iraceminha": {
+    "municipio": "Iraceminha",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "irani": {
+    "municipio": "Irani",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "irati": {
+    "municipio": "Irati",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "irineopolis": {
+    "municipio": "Irineópolis",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ita": {
+    "municipio": "Itá",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "itaiopolis": {
+    "municipio": "Itaiópolis",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "itajai": {
+    "municipio": "Itajaí",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "itapema": {
+    "municipio": "Itapema",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "itapiranga": {
+    "municipio": "Itapiranga",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "itapoa": {
+    "municipio": "Itapoá",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ituporanga": {
+    "municipio": "Ituporanga",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "jabora": {
+    "municipio": "Jaborá",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "jacinto machado": {
+    "municipio": "Jacinto Machado",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "jaguaruna": {
+    "municipio": "Jaguaruna",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "jaragua do sul": {
+    "municipio": "Jaraguá do Sul",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "jardinopolis": {
+    "municipio": "Jardinópolis",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "joacaba": {
+    "municipio": "Joaçaba",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "joinville": {
+    "municipio": "Joinville",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "jose boiteux": {
+    "municipio": "José Boiteux",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "jupia": {
+    "municipio": "Jupiá",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "lacerdopolis": {
+    "municipio": "Lacerdópolis",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "lages": {
+    "municipio": "Lages",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "laguna": {
+    "municipio": "Laguna",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "lajeado grande": {
+    "municipio": "Lajeado Grande",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "laurentino": {
+    "municipio": "Laurentino",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "lauro muller": {
+    "municipio": "Lauro Müller",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "lebon regis": {
+    "municipio": "Lebon Régis",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "leoberto leal": {
+    "municipio": "Leoberto Leal",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "lindoia do sul": {
+    "municipio": "Lindóia do Sul",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "lontras": {
+    "municipio": "Lontras",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "luiz alves": {
+    "municipio": "Luiz Alves",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "luzerna": {
+    "municipio": "Luzerna",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "macieira": {
+    "municipio": "Macieira",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "mafra": {
+    "municipio": "Mafra",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "major gercino": {
+    "municipio": "Major Gercino",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "major vieira": {
+    "municipio": "Major Vieira",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "maracaja": {
+    "municipio": "Maracajá",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "maravilha": {
+    "municipio": "Maravilha",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "marema": {
+    "municipio": "Marema",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "massaranduba": {
+    "municipio": "Massaranduba",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "matos costa": {
+    "municipio": "Matos Costa",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "meleiro": {
+    "municipio": "Meleiro",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "mirim doce": {
+    "municipio": "Mirim Doce",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "modelo": {
+    "municipio": "Modelo",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "mondai": {
+    "municipio": "Mondaí",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "monte carlo": {
+    "municipio": "Monte Carlo",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "monte castelo": {
+    "municipio": "Monte Castelo",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "morro da fumaca": {
+    "municipio": "Morro da Fumaça",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "morro grande": {
+    "municipio": "Morro Grande",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "navegantes": {
+    "municipio": "Navegantes",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "nova erechim": {
+    "municipio": "Nova Erechim",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "nova itaberaba": {
+    "municipio": "Nova Itaberaba",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "nova trento": {
+    "municipio": "Nova Trento",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "nova veneza": {
+    "municipio": "Nova Veneza",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "novo horizonte": {
+    "municipio": "Novo Horizonte",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "orleans": {
+    "municipio": "Orleans",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "otacilio costa": {
+    "municipio": "Otacílio Costa",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "ouro": {
+    "municipio": "Ouro",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "ouro verde": {
+    "municipio": "Ouro Verde",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "paial": {
+    "municipio": "Paial",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "painel": {
+    "municipio": "Painel",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "palhoca": {
+    "municipio": "Palhoça",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "palma sola": {
+    "municipio": "Palma Sola",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "palmeira": {
+    "municipio": "Palmeira",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "palmitos": {
+    "municipio": "Palmitos",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "papanduva": {
+    "municipio": "Papanduva",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "paraiso": {
+    "municipio": "Paraíso",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "passo de torres": {
+    "municipio": "Passo de Torres",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "passos maia": {
+    "municipio": "Passos Maia",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "paulo lopes": {
+    "municipio": "Paulo Lopes",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "pedras grandes": {
+    "municipio": "Pedras Grandes",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "penha": {
+    "municipio": "Penha",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "peritiba": {
+    "municipio": "Peritiba",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "pescaria brava": {
+    "municipio": "Pescaria Brava",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "petrolandia": {
+    "municipio": "Petrolândia",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "balneario picarras": {
+    "municipio": "Balneário Piçarras",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "pinhalzinho": {
+    "municipio": "Pinhalzinho",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "pinheiro preto": {
+    "municipio": "Pinheiro Preto",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "piratuba": {
+    "municipio": "Piratuba",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "planalto alegre": {
+    "municipio": "Planalto Alegre",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "pomerode": {
+    "municipio": "Pomerode",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "ponte alta": {
+    "municipio": "Ponte Alta",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "ponte alta do norte": {
+    "municipio": "Ponte Alta do Norte",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "ponte serrada": {
+    "municipio": "Ponte Serrada",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "porto belo": {
+    "municipio": "Porto Belo",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "porto uniao": {
+    "municipio": "Porto União",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "pouso redondo": {
+    "municipio": "Pouso Redondo",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "praia grande": {
+    "municipio": "Praia Grande",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "presidente castello branco": {
+    "municipio": "Presidente Castello Branco",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "presidente getulio": {
+    "municipio": "Presidente Getúlio",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "presidente nereu": {
+    "municipio": "Presidente Nereu",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "princesa": {
+    "municipio": "Princesa",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "quilombo": {
+    "municipio": "Quilombo",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "rancho queimado": {
+    "municipio": "Rancho Queimado",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "rio das antas": {
+    "municipio": "Rio das Antas",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "rio do campo": {
+    "municipio": "Rio do Campo",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "rio do oeste": {
+    "municipio": "Rio do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "rio dos cedros": {
+    "municipio": "Rio dos Cedros",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "rio do sul": {
+    "municipio": "Rio do Sul",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "rio fortuna": {
+    "municipio": "Rio Fortuna",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "rio negrinho": {
+    "municipio": "Rio Negrinho",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "rio rufino": {
+    "municipio": "Rio Rufino",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "riqueza": {
+    "municipio": "Riqueza",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "rodeio": {
+    "municipio": "Rodeio",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "romelandia": {
+    "municipio": "Romelândia",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "salete": {
+    "municipio": "Salete",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "saltinho": {
+    "municipio": "Saltinho",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "salto veloso": {
+    "municipio": "Salto Veloso",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sangao": {
+    "municipio": "Sangão",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "santa cecilia": {
+    "municipio": "Santa Cecília",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "santa helena": {
+    "municipio": "Santa Helena",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santa rosa de lima": {
+    "municipio": "Santa Rosa de Lima",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santa rosa do sul": {
+    "municipio": "Santa Rosa do Sul",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santa terezinha": {
+    "municipio": "Santa Terezinha",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santa terezinha do progresso": {
+    "municipio": "Santa Terezinha do Progresso",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santiago do sul": {
+    "municipio": "Santiago do Sul",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "santo amaro da imperatriz": {
+    "municipio": "Santo Amaro da Imperatriz",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "sao bernardino": {
+    "municipio": "São Bernardino",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao bento do sul": {
+    "municipio": "São Bento do Sul",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao bonifacio": {
+    "municipio": "São Bonifácio",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "sao carlos": {
+    "municipio": "São Carlos",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao cristovao do sul": {
+    "municipio": "São Cristóvão do Sul",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "sao domingos": {
+    "municipio": "São Domingos",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao francisco do sul": {
+    "municipio": "São Francisco do Sul",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao joao do oeste": {
+    "municipio": "São João do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao joao batista": {
+    "municipio": "São João Batista",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "sao joao do itaperiu": {
+    "municipio": "São João do Itaperiú",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "sao joao do sul": {
+    "municipio": "São João do Sul",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao joaquim": {
+    "municipio": "São Joaquim",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "sao jose": {
+    "municipio": "São José",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "sao jose do cedro": {
+    "municipio": "São José do Cedro",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao jose do cerrito": {
+    "municipio": "São José do Cerrito",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "sao lourenco do oeste": {
+    "municipio": "São Lourenço do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao ludgero": {
+    "municipio": "São Ludgero",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "sao martinho": {
+    "municipio": "São Martinho",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "sao miguel da boa vista": {
+    "municipio": "São Miguel da Boa Vista",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao miguel do oeste": {
+    "municipio": "São Miguel do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sao pedro de alcantara": {
+    "municipio": "São Pedro de Alcântara",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "saudades": {
+    "municipio": "Saudades",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "schroeder": {
+    "municipio": "Schroeder",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "seara": {
+    "municipio": "Seara",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "serra alta": {
+    "municipio": "Serra Alta",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sideropolis": {
+    "municipio": "Siderópolis",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sombrio": {
+    "municipio": "Sombrio",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "sul brasil": {
+    "municipio": "Sul Brasil",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "taio": {
+    "municipio": "Taió",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "tangara": {
+    "municipio": "Tangará",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "tigrinhos": {
+    "municipio": "Tigrinhos",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "tijucas": {
+    "municipio": "Tijucas",
+    "uf": "SC",
+    "mesorregiao": "Grande Florianópolis",
+    "na_bacia_tubarao": false
+  },
+  "timbe do sul": {
+    "municipio": "Timbé do Sul",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "timbo": {
+    "municipio": "Timbó",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "timbo grande": {
+    "municipio": "Timbó Grande",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "tres barras": {
+    "municipio": "Três Barras",
+    "uf": "SC",
+    "mesorregiao": "Norte Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "treviso": {
+    "municipio": "Treviso",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "treze de maio": {
+    "municipio": "Treze de Maio",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "treze tilias": {
+    "municipio": "Treze Tílias",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "trombudo central": {
+    "municipio": "Trombudo Central",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "tubarao": {
+    "municipio": "Tubarão",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": true
+  },
+  "tunapolis": {
+    "municipio": "Tunápolis",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "turvo": {
+    "municipio": "Turvo",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "uniao do oeste": {
+    "municipio": "União do Oeste",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "urubici": {
+    "municipio": "Urubici",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "urupema": {
+    "municipio": "Urupema",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "urussanga": {
+    "municipio": "Urussanga",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "vargeao": {
+    "municipio": "Vargeão",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "vargem": {
+    "municipio": "Vargem",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "vargem bonita": {
+    "municipio": "Vargem Bonita",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "vidal ramos": {
+    "municipio": "Vidal Ramos",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "videira": {
+    "municipio": "Videira",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "vitor meireles": {
+    "municipio": "Vitor Meireles",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "witmarsum": {
+    "municipio": "Witmarsum",
+    "uf": "SC",
+    "mesorregiao": "Vale do Itajaí",
+    "na_bacia_tubarao": false
+  },
+  "xanxere": {
+    "municipio": "Xanxerê",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "xavantina": {
+    "municipio": "Xavantina",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "xaxim": {
+    "municipio": "Xaxim",
+    "uf": "SC",
+    "mesorregiao": "Oeste Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "zortea": {
+    "municipio": "Zortéa",
+    "uf": "SC",
+    "mesorregiao": "Serrana",
+    "na_bacia_tubarao": false
+  },
+  "balneario rincao": {
+    "municipio": "Balneário Rincão",
+    "uf": "SC",
+    "mesorregiao": "Sul Catarinense",
+    "na_bacia_tubarao": false
+  },
+  "curitiba": {
+    "municipio": "Curitiba",
+    "uf": "PR",
+    "mesorregiao": "Metropolitana de Curitiba",
+    "na_bacia_tubarao": false
+  },
+  "londrina": {
+    "municipio": "Londrina",
+    "uf": "PR",
+    "mesorregiao": "Norte Central Paranaense",
+    "na_bacia_tubarao": false
+  },
+  "maringa": {
+    "municipio": "Maringá",
+    "uf": "PR",
+    "mesorregiao": "Norte Central Paranaense",
+    "na_bacia_tubarao": false
+  },
+  "cascavel": {
+    "municipio": "Cascavel",
+    "uf": "PR",
+    "mesorregiao": "Oeste Paranaense",
+    "na_bacia_tubarao": false
+  },
+  "foz do iguacu": {
+    "municipio": "Foz do Iguaçu",
+    "uf": "PR",
+    "mesorregiao": "Oeste Paranaense",
+    "na_bacia_tubarao": false
+  },
+  "ponta grossa": {
+    "municipio": "Ponta Grossa",
+    "uf": "PR",
+    "mesorregiao": "Campos Gerais",
+    "na_bacia_tubarao": false
+  },
+  "guarapuava": {
+    "municipio": "Guarapuava",
+    "uf": "PR",
+    "mesorregiao": "Centro-Sul Paranaense",
+    "na_bacia_tubarao": false
+  },
+  "paranagua": {
+    "municipio": "Paranaguá",
+    "uf": "PR",
+    "mesorregiao": "Metropolitana de Curitiba",
+    "na_bacia_tubarao": false
+  },
+  "porto alegre": {
+    "municipio": "Porto Alegre",
+    "uf": "RS",
+    "mesorregiao": "Metropolitana de Porto Alegre",
+    "na_bacia_tubarao": false
+  },
+  "caxias do sul": {
+    "municipio": "Caxias do Sul",
+    "uf": "RS",
+    "mesorregiao": "Nordeste Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "pelotas": {
+    "municipio": "Pelotas",
+    "uf": "RS",
+    "mesorregiao": "Sudeste Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "rio grande": {
+    "municipio": "Rio Grande",
+    "uf": "RS",
+    "mesorregiao": "Sudeste Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "santa maria": {
+    "municipio": "Santa Maria",
+    "uf": "RS",
+    "mesorregiao": "Centro Ocidental Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "passo fundo": {
+    "municipio": "Passo Fundo",
+    "uf": "RS",
+    "mesorregiao": "Noroeste Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "santa cruz do sul": {
+    "municipio": "Santa Cruz do Sul",
+    "uf": "RS",
+    "mesorregiao": "Centro Oriental Rio-Grandense",
+    "na_bacia_tubarao": false
+  },
+  "montenegro": {
+    "municipio": "Montenegro",
+    "uf": "RS",
+    "mesorregiao": "Metropolitana de Porto Alegre",
+    "na_bacia_tubarao": false
+  }
+}

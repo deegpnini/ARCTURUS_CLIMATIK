@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 import urllib.request
 
 
@@ -37,6 +38,7 @@ def consultar_llm_local(
         "temperature": temperature,
         "max_tokens": max_tokens,
         "stream": False,
+        "chat_template_kwargs": {"enable_thinking": False},
     }).encode("utf-8")
     req = urllib.request.Request(
         f"{_base_url()}/v1/chat/completions",
@@ -47,8 +49,13 @@ def consultar_llm_local(
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="ignore"))
-            return data["choices"][0]["message"]["content"].strip() or None
-    except Exception:
+            ch = data["choices"][0]
+            txt = (ch["message"].get("content") or "").strip()
+            if not txt:
+                print(f"[llm_local] resposta vazia (finish_reason={ch.get('finish_reason')})", file=sys.stderr)
+            return txt or None
+    except Exception as e:
+        print(f"[llm_local] falha: {type(e).__name__}: {e}", file=sys.stderr)
         return None
 
 
