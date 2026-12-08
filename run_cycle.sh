@@ -61,6 +61,16 @@ log_timeout $? rodar_sombra_v11c
 timeout -k 30 240 "$PYTHON" "$BASE_DIR/src/coleta/coletar_mare_laguna.py" 9>&- >> "$BASE_DIR/logs/mare_laguna.log" 2>&1
 log_timeout $? coletar_mare_laguna
 
+# 2.5 Telemetria ANA a montante via SOAP publico (Ramo Norte: Rio Fortuna + Sao Mauricio, nao bloqueante)
+if timeout -k 10 45 "$PYTHON" "$BASE_DIR/src/coleta/coletar_montante_soap.py" 9>&- >> "$BASE_DIR/logs/montante_soap.log" 2>&1; then
+    :
+else
+    rc=$?
+    log_timeout "$rc" coletar_montante_soap
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] AVISO: coletar_montante_soap terminou com rc=$rc; ciclo segue normalmente" >> "$BASE_DIR/logs/ciclo_completo.log"
+fi
+
+
 # 3.3 Coleta prospectiva pareada (forecast_runs + forecast_predictions: persistencia vs v8 vs fisica_3bracos v1.0)
 timeout -k 30 240 "$PYTHON" "$BASE_DIR/src/modelo/executar_rodada_prospectiva.py" 9>&- >> "$BASE_DIR/logs/prospectivo.log" 2>&1
 log_timeout $? executar_rodada_prospectiva
@@ -72,6 +82,15 @@ else
     rc=$?
     log_timeout "$rc" boletim_sombra
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] AVISO: boletim_sombra terminou com rc=$rc; modo oficial nao foi alterado" >> "$BASE_DIR/logs/ciclo_completo.log"
+fi
+
+# 3.4b Modo sombra v12_reforecast_24h (bancada 2021-2026: esperado + banda q85 + P>=200cm; nao altera producao)
+if timeout -k 10 60 "$PYTHON" "$BASE_DIR/src/modelo/rodar_sombra_v12_24h.py" 9>&- >> "$BASE_DIR/logs/sombra_v12_24h.log" 2>&1; then
+    :
+else
+    rc=$?
+    log_timeout "$rc" rodar_sombra_v12_24h
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] AVISO: rodar_sombra_v12_24h terminou com rc=$rc; modo oficial nao foi alterado" >> "$BASE_DIR/logs/ciclo_completo.log"
 fi
 
 # 3.5 Validação contextual com comunicados oficiais (Defesa Civil SC / imprensa regional)

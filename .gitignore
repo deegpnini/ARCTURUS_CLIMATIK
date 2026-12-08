@@ -337,3 +337,7 @@ scripts/local_tmp/
 # avisos INMET (A.C.)
 !data/municipios_mesorregioes_sul.json
 data/inmet/
+
+# Telemetria SOAP local e backups temporarios
+data/ana_telemetrica_soap/
+*.bak_*
