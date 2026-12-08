@@ -687,9 +687,9 @@ def get_mapa_clima():
                 {
                     "below": "traces",
                     "sourcetype": "raster",
-                    "sourceattribution": "Esri World Imagery",
+                    "sourceattribution": "Google Satélite HD",
                     "source": [
-                        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                        "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
                     ],
                 }
             ],
@@ -710,16 +710,32 @@ def get_mapa_clima():
                 active=0,
                 buttons=[
                     dict(
-                        label="🛰️ Satélite",
+                        label="🛰️ Satélite HD",
                         method="relayout",
                         args=[{
                             "map.style": "carto-darkmatter",
                             "map.layers": [{
                                 "below": "traces",
                                 "sourcetype": "raster",
-                                "sourceattribution": "Esri World Imagery",
+                                "sourceattribution": "Google Satélite HD",
                                 "source": [
-                                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                                    "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
+                                ],
+                            }],
+                            "data[3].textfont.color": "#FFFFFF",
+                        }],
+                    ),
+                    dict(
+                        label="🛰️ Satélite + Ruas",
+                        method="relayout",
+                        args=[{
+                            "map.style": "carto-darkmatter",
+                            "map.layers": [{
+                                "below": "traces",
+                                "sourcetype": "raster",
+                                "sourceattribution": "Google Satélite Híbrido",
+                                "source": [
+                                    "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
                                 ],
                             }],
                             "data[3].textfont.color": "#FFFFFF",
@@ -848,9 +864,9 @@ def get_mapa_historico_2019(evento_id="2019_05", etapa_idx=0):
         dict(
             below="traces",
             sourcetype="raster",
-            sourceattribution="Esri World Imagery (Satélite)",
+            sourceattribution="Google Satélite HD",
             source=[
-                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
             ],
         )
     ]
