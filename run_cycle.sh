@@ -55,6 +55,9 @@ log_timeout $? backfill_y_true
 
 # 3. Modo Sombra v11c (LightGBM + Chuva Tripla — isolado de produção)
 timeout -k 30 240 "$PYTHON" "$BASE_DIR/src/modelo/rodar_sombra_v11c.py" 9>&- >> "$BASE_DIR/logs/sombra_v11c.log" 2>&1
+
+# 3.1 Modo Sombra Ridge Causal (+3h ERAB+Chuva3B | +6h/+12h ERAB+Chuva3B+SOAP — isolado de producao)
+timeout -k 15 60 "$PYTHON" "$BASE_DIR/src/modelo/rodar_sombra_ridge_causal.py" 9>&- >> "$BASE_DIR/logs/sombra_ridge_causal_exec.log" 2>&1 || true
 log_timeout $? rodar_sombra_v11c
 
 # 3.2 Contorno de jusante: maré e vento costeiro em Laguna (remanso lagunar)
