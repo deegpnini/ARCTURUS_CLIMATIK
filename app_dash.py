@@ -502,7 +502,7 @@ def get_mapa_clima():
                 for seg in lista_segs or []:
                     if not seg:
                         continue
-                    for pt in seg:
+                    for pt in (seg[::3] + [seg[-1]] if len(seg) > 6 else seg):
                         if len(pt) >= 2:
                             lats_r.append(pt[0])
                             lons_r.append(pt[1])
@@ -517,9 +517,9 @@ def get_mapa_clima():
                     lat=r_lats,
                     lon=r_lons,
                     mode="lines",
-                    line=dict(width=3.8, color="#0057E7"),
+                    line=dict(width=5.5, color="#0055FF"),
                     name="Rio Tubarão (Ramo Oeste → Lagoa)",
-                    hoverinfo="name",
+                    hoverinfo="skip",
                 ))
 
             # Braço 2: Rio Braço do Norte (Ramo Norte: Anitápolis -> Braço do Norte -> São Ludgero -> Barra do Norte)
@@ -530,9 +530,9 @@ def get_mapa_clima():
                     lat=bn_lats,
                     lon=bn_lons,
                     mode="lines",
-                    line=dict(width=2.8, color="#00B4D8"),
+                    line=dict(width=5.0, color="#6D28D9"),
                     name="Rio Braço do Norte (Ramo Norte)",
-                    hoverinfo="name",
+                    hoverinfo="skip",
                 ))
 
             # Braço 3: Rio Capivari (Ramo Leste: São Bonifácio -> São Martinho -> Armazém -> Gravatal -> Capivari)
@@ -542,9 +542,9 @@ def get_mapa_clima():
                     lat=cap_lats,
                     lon=cap_lons,
                     mode="lines",
-                    line=dict(width=2.8, color="#F59E0B"),
+                    line=dict(width=5.0, color="#EA580C"),
                     name="Rio Capivari (Ramo Leste / São Martinho–Gravatal)",
-                    hoverinfo="name",
+                    hoverinfo="skip",
                 ))
         except Exception:
             pass
@@ -622,6 +622,81 @@ def get_mapa_clima():
         name="Municípios da Bacia",
     ))
 
+    # 2B. Ponto Zero Oficial: Régua ERAB — Tubarão Saneamento
+    try:
+        _kpi_mapa = obter_kpis_operacionais()
+        _cota_erab_txt = _kpi_mapa.get("cota_txt", "N/D")
+        _delta_erab_txt = _kpi_mapa.get("delta_txt", "")
+        _tend_erab_txt = _kpi_mapa.get("tend_txt", "")
+        _ts_erab_txt = _kpi_mapa.get("ts_txt", "")
+    except Exception:
+        _cota_erab_txt, _delta_erab_txt, _tend_erab_txt, _ts_erab_txt = "N/D", "", "", ""
+
+    fig.add_trace(go.Scattermap(
+        lat=[-28.4667],
+        lon=[-49.0069],
+        mode="markers+text",
+        marker=dict(size=19, color="#00E5FF", opacity=1.0),
+        text=["📏 RÉGUA ERAB (Tubarão Saneamento)"],
+        textposition="bottom right",
+        textfont=dict(size=12, color="#00E5FF"),
+        hovertext=[
+            "<b>📏 RÉGUA OFICIAL ERAB — TUBARÃO SANEAMENTO</b><br>"
+            "Ponto Zero de Referência Hidrológica (ANA 84580000 / Rio do Pouso)<br>"
+            f"🌊 Cota Atual: <b>{_cota_erab_txt}</b> ({_delta_erab_txt})<br>"
+            f"📈 Comportamento: {_tend_erab_txt}<br>"
+            f"🕒 Leitura: {_ts_erab_txt}<br>"
+            "🚦 Limiares: Normal <2,50 m | Atenção 2,50 m | Alerta 3,50 m | Emergência >6,00 m"
+        ],
+        hoverinfo="text",
+        name="📏 Régua Oficial ERAB (Tubarão Saneamento)",
+    ))
+
+    # 2C. Rede de Estações de Coleta Telemétrica (DCSC / ANA — Chuva e Cota em Tempo Real)
+    estacoes_telemetria = [
+        ("lauro_muller", "📡 DCSC Lauro Müller", -28.3925, -49.3967, "DCSC-00054", "Ramo Oeste • Cabeceira Serra Geral", "Lag ~8–12h até ERAB"),
+        ("orleans", "📡 DCSC/ANA Orleans", -28.3589, -49.2914, "DCSC-00046 / ANA 84250000", "Ramo Oeste • Alto Rio Tubarão", "Lag ~6–10h até ERAB"),
+        ("rio_fortuna", "📡 ANA Rio Fortuna", -28.1303, -49.1153, "ANA 84536000", "Ramo Norte • Alto Rio Braço do Norte", "Lag ~10–14h até ERAB"),
+        ("grao_para", "📡 DCSC Grão-Pará", -28.1850, -49.2150, "DCSC-00151", "Ramo Norte • Encosta Serra / Afluente", "Lag ~7–10h até ERAB"),
+        ("braco_do_norte", "📡 ANA Braço do Norte", -28.2750, -49.1656, "ANA 84559800", "Ramo Norte • Calha Rio Braço do Norte", "Lag ~6–9h até ERAB"),
+        ("sao_ludgero", "📡 DCSC/ANA São Ludgero", -28.3258, -49.1767, "DCSC-00122 / ANA 84560000", "Ramo Norte • Médio Curso (Antes da Confluência)", "Lag ~5–8h até ERAB"),
+        ("tubarao", "📡 DCSC Tubarão / Guarda", -28.4450, -49.0450, "DCSC-00048", "Baixo Curso • Planície / Montante ERAB", "Lag ~3–6h até ERAB"),
+        ("urussanga", "📡 DCSC Urussanga (Apoio Sul)", -28.5186, -49.3208, "DCSC-00060", "Bacia Vizinha Sul • Sinal Regional de Frente Fria", "Referência Convectiva"),
+    ]
+    e_lats, e_lons, e_nomes, e_hovers = [], [], [], []
+    for e_chave, e_rotulo, e_lat, e_lon, e_cod, e_ramo, e_lag in estacoes_telemetria:
+        e_lats.append(e_lat)
+        e_lons.append(e_lon)
+        e_nomes.append(e_rotulo)
+        est_info = dcsc_por_chave.get(e_chave) if isinstance(dcsc_por_chave, dict) else None
+        if isinstance(est_info, dict):
+            c24 = est_info.get("chuva_24h_mm") if est_info.get("chuva_24h_mm") is not None else est_info.get("acumulado_24h")
+            c6 = est_info.get("chuva_6h_mm") if est_info.get("chuva_6h_mm") is not None else est_info.get("acumulado_6h")
+            c1 = est_info.get("chuva_1h_mm") if est_info.get("chuva_1h_mm") is not None else est_info.get("acumulado_1h")
+            dado_rt = f"🌧️ Coleta Real: <b>{float(c24 or 0):.1f} mm (24h)</b> | {float(c6 or 0):.1f} mm (6h) | {float(c1 or 0):.1f} mm (1h)"
+        else:
+            dado_rt = "📡 Monitoramento fluviométrico/pluviométrico integrado à malha da bacia"
+        e_hovers.append(
+            f"<b>{e_rotulo}</b><br>"
+            f"Código Oficial: <b>{e_cod}</b><br>"
+            f"Setor: {e_ramo}<br>"
+            f"⏱️ Tempo de Trânsito: {e_lag}<br>"
+            f"{dado_rt}"
+        )
+
+    fig.add_trace(go.Scattermap(
+        lat=e_lats,
+        lon=e_lons,
+        mode="markers+text",
+        marker=dict(size=14, color="#FACC15", opacity=0.98),
+        text=e_nomes,
+        textposition="bottom center",
+        textfont=dict(size=10, color="#FDE047"),
+        hovertext=e_hovers,
+        hoverinfo="text",
+        name="📡 Estações de Coleta (DCSC / ANA)",
+    ))
+
     # 3. Camada Dupla de Vulnerabilidade Hidrológica (Sistema 1 URBANO vs Sistema 2 FLUVIAL)
     vuln_path = base_dir / "data" / "pontos_alagamento_tubarao.json"
     if vuln_path.exists():
@@ -687,6 +762,8 @@ def get_mapa_clima():
                 {
                     "below": "traces",
                     "sourcetype": "raster",
+                    "maxzoom": 18,
+                    "maxzoom": 18,
                     "sourceattribution": "Google Satélite HD",
                     "source": [
                         "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
@@ -717,12 +794,16 @@ def get_mapa_clima():
                             "map.layers": [{
                                 "below": "traces",
                                 "sourcetype": "raster",
+                    "maxzoom": 18,
+                    "maxzoom": 18,
                                 "sourceattribution": "Google Satélite HD",
                                 "source": [
                                     "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
                                 ],
                             }],
                             "data[3].textfont.color": "#FFFFFF",
+                            "data[4].textfont.color": "#00E5FF",
+                            "data[5].textfont.color": "#FDE047",
                         }],
                     ),
                     dict(
@@ -733,12 +814,16 @@ def get_mapa_clima():
                             "map.layers": [{
                                 "below": "traces",
                                 "sourcetype": "raster",
+                    "maxzoom": 18,
+                    "maxzoom": 18,
                                 "sourceattribution": "Google Satélite Híbrido",
                                 "source": [
                                     "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
                                 ],
                             }],
                             "data[3].textfont.color": "#FFFFFF",
+                            "data[4].textfont.color": "#00E5FF",
+                            "data[5].textfont.color": "#FDE047",
                         }],
                     ),
                     dict(
@@ -748,6 +833,8 @@ def get_mapa_clima():
                             "map.style": "open-street-map",
                             "map.layers": [],
                             "data[3].textfont.color": "#111111",
+                            "data[4].textfont.color": "#0369A1",
+                            "data[5].textfont.color": "#92400E",
                         }],
                     ),
                 ],
@@ -864,6 +951,7 @@ def get_mapa_historico_2019(evento_id="2019_05", etapa_idx=0):
         dict(
             below="traces",
             sourcetype="raster",
+            maxzoom=18,
             sourceattribution="Google Satélite HD",
             source=[
                 "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
