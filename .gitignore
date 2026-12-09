@@ -341,3 +341,9 @@ data/inmet/
 # Telemetria SOAP local e backups temporarios
 data/ana_telemetrica_soap/
 *.bak_*
+
+# Utilitários locais de investigação de câmeras (não fazem parte do ciclo ativo)
+/scripts/legacy/auditar_cameras.py
+/scripts/legacy/integrar_cameras_dash.py
+/scripts/legacy/mapear_cameras_publicas.py
+/scripts/legacy/restaurar_cameras.py
