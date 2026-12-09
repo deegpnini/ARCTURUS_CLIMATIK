@@ -633,8 +633,8 @@ def get_mapa_clima():
         _cota_erab_txt, _delta_erab_txt, _tend_erab_txt, _ts_erab_txt = "N/D", "", "", ""
 
     fig.add_trace(go.Scattermap(
-        lat=[-28.4667],
-        lon=[-49.0069],
+        lat=[-28.4785],
+        lon=[-49.0068],
         mode="markers+text",
         marker=dict(size=19, color="#00E5FF", opacity=1.0),
         text=["📏 RÉGUA ERAB (Tubarão Saneamento)"],
@@ -654,14 +654,13 @@ def get_mapa_clima():
 
     # 2C. Rede de Estações de Coleta Telemétrica (DCSC / ANA — Chuva e Cota em Tempo Real)
     estacoes_telemetria = [
-        ("lauro_muller", "📡 DCSC Lauro Müller", -28.3925, -49.3967, "DCSC-00054", "Ramo Oeste • Cabeceira Serra Geral", "Lag ~8–12h até ERAB"),
-        ("orleans", "📡 DCSC/ANA Orleans", -28.3589, -49.2914, "DCSC-00046 / ANA 84250000", "Ramo Oeste • Alto Rio Tubarão", "Lag ~6–10h até ERAB"),
-        ("rio_fortuna", "📡 ANA Rio Fortuna", -28.1303, -49.1153, "ANA 84536000", "Ramo Norte • Alto Rio Braço do Norte", "Lag ~10–14h até ERAB"),
-        ("grao_para", "📡 DCSC Grão-Pará", -28.1850, -49.2150, "DCSC-00151", "Ramo Norte • Encosta Serra / Afluente", "Lag ~7–10h até ERAB"),
-        ("braco_do_norte", "📡 ANA Braço do Norte", -28.2750, -49.1656, "ANA 84559800", "Ramo Norte • Calha Rio Braço do Norte", "Lag ~6–9h até ERAB"),
-        ("sao_ludgero", "📡 DCSC/ANA São Ludgero", -28.3258, -49.1767, "DCSC-00122 / ANA 84560000", "Ramo Norte • Médio Curso (Antes da Confluência)", "Lag ~5–8h até ERAB"),
-        ("tubarao", "📡 DCSC Tubarão / Guarda", -28.4450, -49.0450, "DCSC-00048", "Baixo Curso • Planície / Montante ERAB", "Lag ~3–6h até ERAB"),
-        ("urussanga", "📡 DCSC Urussanga (Apoio Sul)", -28.5186, -49.3208, "DCSC-00060", "Bacia Vizinha Sul • Sinal Regional de Frente Fria", "Referência Convectiva"),
+        ("lauro_muller", "📡 DCSC Lauro Müller (Ponte/Calha)", -28.39543, -49.397926, "DCSC-00054", "Ramo Oeste • Cabeceira Serra Geral (Alt. 194 m)", "Lag ~8–12h até ERAB"),
+        ("orleans", "📡 DCSC/ANA Orleans (Calha)", -28.361391, -49.290796, "DCSC-00046 / ANA 84250000", "Ramo Oeste • Alto Rio Tubarão (Alt. 90 m)", "Lag ~6–10h até ERAB"),
+        ("rio_fortuna", "📡 ANA Rio Fortuna (Calha)", -28.1308, -49.1158, "ANA 84536000", "Ramo Norte • Alto Rio Braço do Norte", "Lag ~10–14h até ERAB"),
+        ("grao_para", "📡 DCSC Grão-Pará (Pluviômetro Encosta)", -28.1856, -49.2164, "DCSC-00151", "Ramo Norte • Estação Pluviométrica Urbana/Encosta", "Lag ~7–10h até ERAB"),
+        ("braco_do_norte", "📡 ANA Braço do Norte (Calha)", -28.2755, -49.1658, "ANA 84559800", "Ramo Norte • Calha Rio Braço do Norte (Alt. 68 m)", "Lag ~6–9h até ERAB"),
+        ("sao_ludgero", "📡 DCSC/ANA São Ludgero (Ponte Central)", -28.3268, -49.1772, "DCSC-00122 / ANA 84560000", "Ramo Norte • Ponte/Calha Médio Curso (Alt. 40 m)", "Lag ~5–8h até ERAB"),
+        ("tubarao", "📡 DCSC/ANA Guarda — Rio do Pouso", -28.472172, -49.046058, "DCSC-00048 / ANA 84580000", "Baixo Curso • Montante ERAB (Alt. 23 m)", "Lag ~1–3h até ERAB"),
     ]
     e_lats, e_lons, e_nomes, e_hovers = [], [], [], []
     for e_chave, e_rotulo, e_lat, e_lon, e_cod, e_ramo, e_lag in estacoes_telemetria:
