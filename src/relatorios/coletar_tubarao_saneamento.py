@@ -44,7 +44,7 @@ def coletar_cota():
             
             if valores:
                 # Pega o menor valor (o nível do rio, não o topo da régua)
-                cota_metros = valores[-1]  # Pega o último valor (o mais recente)
+                cota_metros = valores[0]  # Pega o primeiro valor (leitura mais recente; valores[-1] e o piso 0.60m da escala)
                 
                 resultado = {
                     "fonte": "Tubarão Saneamento (ERAB)",
