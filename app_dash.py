@@ -1465,7 +1465,7 @@ def serve_layout():
                 dbc.Row([
                     dbc.Col([
                         dbc.Card([
-                            dbc.CardHeader("⛈️ Radar + Descargas Elétricas (Raios) ao Vivo — Bacia do Rio Tubarão / Serra Geral"),
+                            dbc.CardHeader("⛈️ Windy — Nuvens, Vento & Tempestades (Bacia / Sul)"),
                             dbc.CardBody([
                                 html.Iframe(
                                     src="https://embed.windy.com/embed2.html?lat=-28.42&lon=-49.08&detailLat=-28.48&detailLon=-49.01&width=650&height=420&zoom=8&level=surface&overlay=thunder&product=thunder&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1",
@@ -1473,23 +1473,37 @@ def serve_layout():
                                 )
                             ], className="p-2"),
                         ], className="bg-dark text-white border-secondary h-100"),
-                    ], md=8, className="mb-3"),
+                    ], md=6, className="mb-3"),
                     dbc.Col([
                         dbc.Card([
-                            dbc.CardHeader("🛰️ Fontes Oficiais SC, Satélite & Raios"),
+                            dbc.CardHeader("⚡ Blitzortung — Raios Caindo ao Vivo + Som (SC / Tubarão)"),
                             dbc.CardBody([
-                                html.P("Acesso direto às 4 plataformas distintas de monitoramento em tempo real:", className="small text-light"),
-                                dbc.Button("📡 Radar & Rede Telemétrica (Defesa Civil SC)", href="https://monitoramento.defesacivil.sc.gov.br/mapa", target="_blank", color="warning", size="sm", className="w-100 mb-2 text-start fw-bold"),
-                                dbc.Button("🛰️ Satélite GOES-19 / Nowcasting (CPTEC / INPE)", href="https://satelite.cptec.inpe.br/home/index.jsp", target="_blank", color="info", size="sm", className="w-100 mb-2 text-start fw-bold"),
-                                dbc.Button("⚡ Mapa de Raios em Tempo Real (Blitzortung)", href="https://map.blitzortung.org/#6/-28.48/-49.02", target="_blank", color="primary", size="sm", className="w-100 mb-2 text-start fw-bold"),
-                                dbc.Button("⚠️ Avisos & Estações Oficiais (INMET)", href="https://portal.inmet.gov.br/", target="_blank", color="danger", size="sm", className="w-100 mb-3 text-start"),
-                                html.Div([
-                                    html.Strong("Guia Rápido de Nowcasting:", className="text-warning small d-block mb-1"),
-                                    html.Small("• Núcleos vermelhos/roxos avançando do Oeste/Sudoeste para a Serra Geral (Lauro Müller, Orleans, Grão-Pará) antecedem repique na régua ERAB em ~6h a 8h.", className="text-muted d-block"),
-                                ], className="p-2 rounded", style={"backgroundColor": "#141414", "border": "1px solid #333"}),
-                            ]),
+                                html.Iframe(
+                                    src="https://map.blitzortung.org/#7/-28.48/-49.02",
+                                    allow="autoplay",
+                                    style={"width": "100%", "height": "430px", "border": "none", "borderRadius": "6px"},
+                                )
+                            ], className="p-2"),
                         ], className="bg-dark text-white border-secondary h-100"),
-                    ], md=4, className="mb-3"),
+                    ], md=6, className="mb-3"),
+                ]),
+                dbc.Row([
+                    dbc.Col([
+                        dbc.Card([
+                            dbc.CardBody([
+                                dbc.Row([
+                                    dbc.Col(dbc.Button("📡 Radar & Rede Telemétrica (Defesa Civil SC)", href="https://monitoramento.defesacivil.sc.gov.br/mapa", target="_blank", color="warning", size="sm", className="w-100 fw-bold"), md=3, className="mb-1"),
+                                    dbc.Col(dbc.Button("🛰️ Satélite GOES-19 (CPTEC / INPE)", href="https://satelite.cptec.inpe.br/home/index.jsp", target="_blank", color="info", size="sm", className="w-100 fw-bold"), md=3, className="mb-1"),
+                                    dbc.Col(dbc.Button("⚡ Blitzortung Tela Cheia", href="https://map.blitzortung.org/#7/-28.48/-49.02", target="_blank", color="primary", size="sm", className="w-100 fw-bold"), md=3, className="mb-1"),
+                                    dbc.Col(dbc.Button("⚠️ Avisos Oficiais (INMET)", href="https://portal.inmet.gov.br/", target="_blank", color="danger", size="sm", className="w-100 fw-bold"), md=3, className="mb-1"),
+                                ]),
+                                html.Small(
+                                    "💡 Dica: no mapa Blitzortung à direita, clique no ícone de menu/som no canto superior direito para ativar os estalinhos em tempo real a cada descarga elétrica detectada.",
+                                    className="text-muted d-block mt-2",
+                                ),
+                            ], className="py-2 px-3"),
+                        ], className="bg-dark text-white border-secondary"),
+                    ], width=12, className="mb-3"),
                 ]),
             ], id="secao-radar-satelite", className="mt-2 mb-4"),
         ], width=12),
