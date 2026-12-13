@@ -1,23 +1,57 @@
 
 def buscar_alertas_inmet():
-    """Avisos oficiais INMET da região da bacia, lidos de data/avisos_ativos.json (coletor a cada 15 min)."""
-    import json, unicodedata
+    """Avisos oficiais INMET da Bacia do Rio Tubarão (Sul Catarinense + Serrana)."""
+    import json
+    import unicodedata
     from datetime import datetime
     from pathlib import Path
+
+    def _norm(s: str) -> str:
+        return unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().strip()
+
+    def _fmt_dt(s: str) -> str:
+        txt = str(s or "").strip()[:16]
+        for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M"):
+            try:
+                return datetime.strptime(txt, fmt).strftime("%d/%m %H:%M")
+            except ValueError:
+                pass
+        return txt
+
     try:
-        f = Path(__file__).resolve().parent / "data" / "avisos_ativos.json"
-        idade = (datetime.now().timestamp() - f.stat().st_mtime) / 60
-        if idade > 180:
-            return "Avisos INMET desatualizados (%.1f h). Consulte a Defesa Civil (199)" % (idade / 60)
-        norm = lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
-        reg = {"sul catarinense", "grande florianopolis"}
-        av = json.loads(f.read_text(encoding="utf-8")).get("avisos", [])
-        sel = [a for a in av if any(norm(r.get("mesorregiao", "")) in reg for r in a.get("regioes", []))]
-        if sel:
-            return "; ".join("%s (%s) até %s" % (a.get("evento"), a.get("severidade"), str(a.get("fim", ""))[:16]) for a in sel)
-        return "Nenhum aviso INMET vigente para a região da bacia (consultado há %d min)" % idade
+        base = Path(__file__).resolve().parent / "data"
+        f = base / "avisos_ativos.json"
+        if not f.exists():
+            return "Avisos INMET indisponíveis. Consulte a Defesa Civil (199)"
+        idade_min = (datetime.now().timestamp() - f.stat().st_mtime) / 60.0
+        if idade_min > 180:
+            return f"Avisos INMET desatualizados ({idade_min / 60.0:.1f} h). Consulte a Defesa Civil (199)"
+
+        regioes_bacia = {"sul catarinense", "serrana"}
+        avisos = json.loads(f.read_text(encoding="utf-8")).get("avisos", [])
+        itens = []
+        vistos = set()
+        for a in avisos:
+            regs = {_norm(r.get("mesorregiao", "")) for r in a.get("regioes", []) if r.get("uf") == "SC"}
+            if not (regs & regioes_bacia):
+                continue
+            evento = str(a.get("evento") or "Aviso").strip()
+            sev = str(a.get("severidade") or "").strip()
+            ini = _fmt_dt(a.get("inicio", ""))
+            fim = _fmt_dt(a.get("fim", ""))
+            chave = (evento, sev, ini, fim)
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            ico = "🔴" if "grande perigo" in _norm(sev) else "🟠" if _norm(sev) == "perigo" else "⚠️"
+            itens.append(f"{ico} {evento} ({sev}: {ini} a {fim})")
+
+        if itens:
+            return "; ".join(itens)
+        return f"Nenhum aviso INMET vigente para a bacia (consultado há {int(idade_min)} min)"
     except Exception:
         return "Avisos INMET indisponíveis. Consulte a Defesa Civil (199)"
+
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-

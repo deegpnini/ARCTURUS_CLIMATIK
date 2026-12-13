@@ -101,6 +101,7 @@ timeout -k 30 240 "$PYTHON" "$BASE_DIR/validar_contexto_noticias.py" 9>&- >> "$B
 log_timeout $? validar_contexto_noticias
 
 # 4. Avaliação de cadência e envio do boletim (somente após coleta + banco + modelos concluídos)
+"$PYTHON" "$BASE_DIR/src/coleta/coletar_avisos_inmet.py" >> "$BASE_DIR/logs/inmet.log" 2>&1 || true
 if bash "$BASE_DIR/boletim_cadencia.sh" >> "$BASE_DIR/logs/boletim.log" 2>&1; then
     timeout -k 30 240 "$PYTHON" "$BASE_DIR/boletim_telegram.py" 9>&- >> "$BASE_DIR/logs/boletim.log" 2>&1
     log_timeout $? boletim_telegram
