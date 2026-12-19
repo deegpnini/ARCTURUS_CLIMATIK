@@ -25,7 +25,7 @@ trap 'flock -u 9' EXIT
 cd "$BASE_DIR"
 
 # Atualiza previsao meteorologica das 19 cidades se tiver mais de 3h (10800s)
-if [ ! -f "$BASE_DIR/data/previsao_tempo.json" ] || [ $(( $(date +%s) - $(stat -c %Y "$BASE_DIR/data/previsao_tempo.json") )) -gt 10800 ]; then
+if [ ! -f "$BASE_DIR/data/previsao_tempo.json" ] || [ $(( $(date +%s) - $(stat -c %Y "$BASE_DIR/data/previsao_tempo.json") )) -gt 3600 ]; then
     timeout -k 30 240 "$PYTHON" "$BASE_DIR/src/coleta/baixar_previsao_tempo.py" 9>&- >> "$BASE_DIR/logs/previsao_tempo.log" 2>&1
     log_timeout $? baixar_previsao_tempo
 fi

@@ -213,6 +213,15 @@ try:
                     est["atualizacao_estacao"], "%d/%m/%Y %H:%M:%S"
                 ).replace(tzinfo=agora_local.tzinfo)
             except (KeyError, TypeError, ValueError):
+                nome_sem_ts = est.get("trecho_bacia") or est.get("nome_oficial") or est.get("codigo")
+                estacoes_boletim.append(
+                    {
+                        "nome": nome_sem_ts,
+                        "mm_1h": None,
+                        "mm_24h": est.get("chuva_24h_mm"),
+                        "sem_telemetria": True,
+                    }
+                )
                 continue
             estacao_fresca, _ = avaliar_frescor_telemetria(
                 ts_estacao, agora_local
