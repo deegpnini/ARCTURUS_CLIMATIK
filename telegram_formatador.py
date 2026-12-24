@@ -184,14 +184,14 @@ def buscar_alertas_inmet():
     def _norm(s: str) -> str:
         return unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().strip()
 
-    def _fmt_dt(s: str) -> str:
+    def _parse_dt(s: str):
         txt = str(s or "").strip()[:16]
         for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M"):
             try:
-                return datetime.strptime(txt, fmt).strftime("%d/%m %H:%M")
+                return datetime.strptime(txt, fmt)
             except ValueError:
                 pass
-        return txt
+        return None
 
     try:
         base = Path(__file__).resolve().parent / "data"
@@ -204,22 +204,51 @@ def buscar_alertas_inmet():
 
         regioes_bacia = {"sul catarinense", "serrana"}
         avisos = json.loads(f.read_text(encoding="utf-8")).get("avisos", [])
-        itens = []
-        vistos = set()
+        agrupados = {}
         for a in avisos:
             regs = {_norm(r.get("mesorregiao", "")) for r in a.get("regioes", []) if r.get("uf") == "SC"}
             if not (regs & regioes_bacia):
                 continue
             evento = str(a.get("evento") or "Aviso").strip()
             sev = str(a.get("severidade") or "").strip()
-            ini = _fmt_dt(a.get("inicio", ""))
-            fim = _fmt_dt(a.get("fim", ""))
-            chave = (evento, sev, ini, fim)
-            if chave in vistos:
-                continue
-            vistos.add(chave)
-            ico = "🔴" if "grande perigo" in _norm(sev) else "🟠" if _norm(sev) == "perigo" else "⚠️"
-            itens.append(f"{ico} {evento} ({sev}: {ini} a {fim})")
+            dt_ini = _parse_dt(a.get("inicio", ""))
+            dt_fim = _parse_dt(a.get("fim", ""))
+            dia_fim = dt_fim.strftime("%d/%m") if dt_fim else str(a.get("fim", ""))[:10]
+            chave = (_norm(evento), _norm(sev), dia_fim)
+            if chave not in agrupados:
+                agrupados[chave] = {
+                    "evento": evento,
+                    "sev": sev,
+                    "dt_ini": dt_ini,
+                    "dt_fim": dt_fim,
+                    "ini_raw": str(a.get("inicio", ""))[:16],
+                    "fim_raw": str(a.get("fim", ""))[:16],
+                }
+            else:
+                if dt_ini and (not agrupados[chave]["dt_ini"] or dt_ini < agrupados[chave]["dt_ini"]):
+                    agrupados[chave]["dt_ini"] = dt_ini
+                if dt_fim and (not agrupados[chave]["dt_fim"] or dt_fim > agrupados[chave]["dt_fim"]):
+                    agrupados[chave]["dt_fim"] = dt_fim
+
+        def _rank_sev(sev_txt: str) -> int:
+            s = _norm(sev_txt)
+            if "grande perigo" in s:
+                return 0
+            if s == "perigo":
+                return 1
+            return 2
+
+        ordenados = sorted(
+            agrupados.values(),
+            key=lambda x: (x["dt_ini"] or datetime.max, _rank_sev(x["sev"]), x["evento"]),
+        )
+        itens = []
+        for item in ordenados:
+            sev = item["sev"]
+            ini = item["dt_ini"].strftime("%d/%m %H:%M") if item["dt_ini"] else item["ini_raw"]
+            fim = item["dt_fim"].strftime("%d/%m %H:%M") if item["dt_fim"] else item["fim_raw"]
+            ico = "🔴" if "grande perigo" in _norm(sev) else "🟠" if _norm(sev) == "perigo" else "⚠️ "
+            itens.append(f"{ico} {item['evento']} ({sev}: {ini} a {fim})")
 
         if itens:
             return "; ".join(itens)

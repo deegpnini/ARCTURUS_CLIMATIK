@@ -20,6 +20,11 @@ def test_erab_collector_extracts_cota_from_mocked_html():
     element = Mock()
     element.inner_text.return_value = "0,65"
     page = Mock()
+    page.evaluate.return_value = {
+        "ultima_atualizacao": "09:06",
+        "series": [{"labels": ["09:06"], "values": [0.65]}],
+        "domVals": ["0,65"],
+    }
     page.query_selector_all.return_value = [element]
     browser = Mock()
     browser.new_page.return_value = page
@@ -43,7 +48,7 @@ def test_erab_collector_extracts_cota_from_mocked_html():
         coletar_tubarao_saneamento.coletar_cota()
 
     page.goto.assert_called_once()
-    page.query_selector_all.assert_called_once_with(".chartjs-value")
+    page.evaluate.assert_called_once()
     browser.close.assert_called_once()
     assert saved_readings[0]["cota_metros"] == 0.65
     assert saved_readings[0]["cota_cm"] == 65.0
