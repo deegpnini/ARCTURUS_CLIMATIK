@@ -55,6 +55,76 @@ def test_erab_collector_extracts_cota_from_mocked_html():
     assert saved_readings[0]["qc"] == "VALIDO"
 
 
+def test_erab_collector_uses_latest_series_point_and_filters_invalid_values():
+    page = Mock()
+    page.evaluate.return_value = {
+        "ultima_atualizacao": "09:06",
+        "series": [
+            {
+                "labels": ["05:36", "07:06", "09:06", "09:21"],
+                "values": [
+                    {"x": "05:36", "y": 0.94},
+                    {"x": "07:06", "y": 0.88},
+                    {"x": "09:06", "y": 0.70},
+                    {"x": "09:21", "y": 9.99},
+                ],
+            }
+        ],
+        "domVals": ["0,94", "0,70"],
+    }
+    browser = Mock()
+    browser.new_page.return_value = page
+    playwright = Mock()
+    playwright.chromium.launch.return_value = browser
+    saved_readings = []
+
+    with (
+        patch.object(coletar_tubarao_saneamento, "sync_playwright") as sync_playwright,
+        patch.object(
+            coletar_tubarao_saneamento,
+            "salvar_no_historico",
+            side_effect=lambda reading: saved_readings.append(reading) or "VALIDO",
+        ),
+        patch("builtins.open", create=True),
+    ):
+        sync_playwright.return_value.__enter__.return_value = playwright
+        coletar_tubarao_saneamento.coletar_cota()
+
+    assert saved_readings[0]["cota_metros"] == 0.70
+    assert saved_readings[0]["hora_oficial_erab"] == "09:06"
+    assert [p["cota_m"] for p in saved_readings[0]["serie_horaria"]] == [0.94, 0.88, 0.70]
+
+
+def test_erab_collector_falls_back_to_dom_vals_when_series_empty():
+    page = Mock()
+    page.evaluate.return_value = {
+        "ultima_atualizacao": "10:15",
+        "series": [],
+        "domVals": ["0,00", "0,81", "0,79", "8,50"],
+    }
+    browser = Mock()
+    browser.new_page.return_value = page
+    playwright = Mock()
+    playwright.chromium.launch.return_value = browser
+    saved_readings = []
+
+    with (
+        patch.object(coletar_tubarao_saneamento, "sync_playwright") as sync_playwright,
+        patch.object(
+            coletar_tubarao_saneamento,
+            "salvar_no_historico",
+            side_effect=lambda reading: saved_readings.append(reading) or "VALIDO",
+        ),
+        patch("builtins.open", create=True),
+    ):
+        sync_playwright.return_value.__enter__.return_value = playwright
+        coletar_tubarao_saneamento.coletar_cota()
+
+    assert saved_readings[0]["cota_metros"] == 0.79
+    assert saved_readings[0]["hora_oficial_erab"] == "10:15"
+
+
+
 def test_theil_sen_vz_and_az_for_constant_rise():
     times_hours = [0, 1, 2, 3]
     cota_cm = [65, 66, 67, 68]

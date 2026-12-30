@@ -11,6 +11,8 @@ enviar() {
     -d chat_id="${TELEGRAM_CHAT_ID}" -d text="$1" >/dev/null
 }
 if [ "$idade" -gt "$limite" ]; then
+  mkdir -p logs
+  flock -n /tmp/arcturus_erab_catchup.lock timeout -k 15 90 .venv/bin/python3 src/relatorios/coletar_tubarao_saneamento.py >> logs/watchdog.log 2>&1 &
   agora=$(date +%s); ultimo=$(cat "$estado" 2>/dev/null || echo 0)
   if [ $((agora - ultimo)) -ge 1800 ]; then
     nivel=ATENCAO; [ "$idade" -gt 120 ] && nivel=CRITICO
