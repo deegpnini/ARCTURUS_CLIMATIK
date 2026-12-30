@@ -65,7 +65,7 @@ timeout -k 30 240 "$PYTHON" "$BASE_DIR/src/coleta/coletar_mare_laguna.py" 9>&- >
 log_timeout $? coletar_mare_laguna
 
 # 2.5 Telemetria ANA a montante via SOAP publico (Ramo Norte: Rio Fortuna + Sao Mauricio, nao bloqueante)
-if timeout -k 10 45 "$PYTHON" "$BASE_DIR/src/coleta/coletar_montante_soap.py" 9>&- >> "$BASE_DIR/logs/montante_soap.log" 2>&1; then
+if timeout -k 10 60 "$PYTHON" "$BASE_DIR/src/coleta/coletar_montante_soap.py" 9>&- >> "$BASE_DIR/logs/montante_soap.log" 2>&1; then
     :
 else
     rc=$?
