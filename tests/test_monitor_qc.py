@@ -80,5 +80,27 @@ class MonitorQCTests(unittest.TestCase):
         )
 
 
+    def test_validacao_hidrologica_cruzada_na_rampa_de_cheia(self):
+        # Onda real de 19/12/2026 22:30 (+97 cm com 53.6 mm/24h na bacia) -> VALIDO
+        self.assertEqual(
+            monitor_continuo.determinar_qc(257.0, 160.0, chuva_bacia_24h_mm=53.6),
+            "VALIDO",
+        )
+        # Pico espurio isolado sem chuva (+97 cm com 0.0 mm/24h) -> SUSPEITO
+        self.assertEqual(
+            monitor_continuo.determinar_qc(257.0, 160.0, chuva_bacia_24h_mm=0.0),
+            "SUSPEITO",
+        )
+        # Rampa severa real de 20/11/2026 20:45 (+134 cm com 59.4 mm/24h) -> VALIDO
+        self.assertEqual(
+            monitor_continuo.determinar_qc(229.0, 95.0, chuva_bacia_24h_mm=59.4),
+            "VALIDO",
+        )
+        # Salto nao fisico (> 150 cm) permanece SUSPEITO mesmo com chuva
+        self.assertEqual(
+            monitor_continuo.determinar_qc(320.0, 160.0, chuva_bacia_24h_mm=53.6),
+            "SUSPEITO",
+        )
+
 if __name__ == "__main__":
     unittest.main()

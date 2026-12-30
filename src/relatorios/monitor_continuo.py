@@ -9,29 +9,37 @@ BASE = Path(__file__).resolve().parents[2]
 INTERVALO_MIN = 30
 HISTORICO = BASE / "resultados" / "historico_previsoes.csv"
 
-def determinar_qc(cota, cota_anterior=None, qc_existente=None):
-    status = str(qc_existente or "").strip().upper()
-    if status in {"MANUAL", "CORROMPIDO", "SUSPEITO"}:
-        return status
-
+def determinar_qc(cota, cota_anterior=None, qc_existente=None, chuva_bacia_24h_mm=None):
+    if qc_existente in {"CORROMPIDO", "MANUAL"}:
+        return qc_existente
+    if cota is None:
+        return "CORROMPIDO"
     try:
-        valor = float(cota)
+        cota_val = float(cota)
     except (TypeError, ValueError):
         return "CORROMPIDO"
-    if not math.isfinite(valor) or valor <= 0:
+    if not math.isfinite(cota_val) or cota_val <= 0:
         return "CORROMPIDO"
-
+    if qc_existente == "SUSPEITO":
+        return "SUSPEITO"
     if cota_anterior is not None:
         try:
-            anterior = float(cota_anterior)
+            ant_val = float(cota_anterior)
         except (TypeError, ValueError):
-            anterior = None
-        if (
-            anterior is not None
-            and math.isfinite(anterior)
-            and abs(valor - anterior) > 30
-        ):
-            return "SUSPEITO"
+            ant_val = None
+        if ant_val is not None and math.isfinite(ant_val) and ant_val > 0:
+            delta = cota_val - ant_val
+            if abs(delta) > 30.0:
+                chuva_confirma = False
+                if chuva_bacia_24h_mm is not None:
+                    try:
+                        ch_val = float(chuva_bacia_24h_mm)
+                        chuva_confirma = math.isfinite(ch_val) and ch_val > 30.0
+                    except (TypeError, ValueError):
+                        chuva_confirma = False
+                if chuva_confirma and 0.0 < delta <= 150.0:
+                    return "VALIDO"
+                return "SUSPEITO"
     return "VALIDO"
 
 

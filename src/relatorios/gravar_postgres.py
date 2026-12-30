@@ -142,7 +142,12 @@ def gravar_leitura(regime, dados_cota, connection_factory=get_postgres_connectio
             """)
             anterior = cursor.fetchone()
             cota_anterior = anterior[0] if anterior else None
-            qc = determinar_qc(cota_cm, cota_anterior, qc_fonte)
+            if "chuva_24h_mm" in dados_cota:
+                chuva_24h_qc = dados_cota.get("chuva_24h_mm")
+            else:
+                info_chuva_qc = _avaliar_fontes_chuva()
+                chuva_24h_qc = info_chuva_qc.get("chuva_pior_caso_mm") if isinstance(info_chuva_qc, dict) else None
+            qc = determinar_qc(cota_cm, cota_anterior, qc_fonte, chuva_bacia_24h_mm=chuva_24h_qc)
 
             if cota_cm is not None:
                 try:
