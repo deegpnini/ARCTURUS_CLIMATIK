@@ -8,8 +8,8 @@ if str(ROOT) not in sys.path:
 from src.relatorios.monitor_continuo import salvar_no_historico
 from playwright.sync_api import sync_playwright
 import json
-import math
 from datetime import datetime
+
 
 def coletar_cota():
     with sync_playwright() as p:
@@ -25,51 +25,71 @@ def coletar_cota():
             browser.close()
             return
 
-        # Pega TODOS os elementos com a classe do gráfico
-        elementos = page.query_selector_all(".chartjs-value")
-        
+        info = page.evaluate("""() => {
+            const bodyTxt = document.body.innerText || "";
+            const m = bodyTxt.match(/Última atualização em\\s*(\\d{2}:\\d{2})/i);
+            const charts = (window.Chart && Chart.instances) ? Object.values(Chart.instances) : [];
+            const series = charts.map(c => ({
+                labels: c.data?.labels || [],
+                values: c.data?.datasets?.[0]?.data || []
+            }));
+            const domVals = Array.from(document.querySelectorAll('.chartjs-value')).map(e => e.innerText.trim());
+            return { ultima_atualizacao: m ? m[1] : null, series, domVals };
+        }""")
+
         cota_metros = None
-        
-        if elementos:
-            # Tenta ler todos os valores e escolher o mais plausível (0.1 a 6.0 metros)
-            valores = []
-            for el in elementos:
+        hora_oficial = info.get("ultima_atualizacao")
+        serie_pontos = []
+
+        if info.get("series") and info["series"][0].get("values"):
+            for item in info["series"][0]["values"]:
                 try:
-                    texto = el.inner_text().strip().replace(",", ".")
-                    v = float(texto)
-                    if 0.1 <= v <= 6.0: # Rio Tubarão não passa de 6 metros
+                    y = float(item["y"] if isinstance(item, dict) else item)
+                    x = item.get("x") if isinstance(item, dict) else None
+                    if 0.1 <= y <= 6.0:
+                        serie_pontos.append({"hora": x, "cota_m": y})
+                except (TypeError, ValueError):
+                    continue
+            if serie_pontos:
+                cota_metros = serie_pontos[-1]["cota_m"]
+                hora_oficial = serie_pontos[-1]["hora"] or hora_oficial
+
+        if cota_metros is None and info.get("domVals"):
+            valores = []
+            for texto in info["domVals"]:
+                try:
+                    v = float(texto.replace(",", "."))
+                    if 0.1 <= v <= 6.0:
                         valores.append(v)
                 except (ValueError, TypeError):
                     continue
-            
             if valores:
-                # Pega o menor valor (o nível do rio, não o topo da régua)
-                cota_metros = valores[0]  # Pega o primeiro valor (leitura mais recente; valores[-1] e o piso 0.60m da escala)
-                
-                resultado = {
-                    "fonte": "Tubarão Saneamento (ERAB)",
-                    "cota_metros": cota_metros,
-                    "cota_cm": cota_metros * 100,
-                    "data_extracao": datetime.now().isoformat(),
-                    "qc": "VALIDO",
-                }
-                
-                # Chama o monitor para checar a regra de salto (SUSPEITO)
-                qc = salvar_no_historico(resultado)
-                resultado["qc"] = qc
-                
-                with open("tubarao_saneamento_dados.json", "w", encoding="utf-8") as f:
-                    json.dump(resultado, f, indent=2)
-                    
-                print(f"✅ Cota extraída: {cota_metros:.2f} metros ({cota_metros*100:.0f} cm; QC={qc})")
-            else:
-                print("⚠️ Nenhum valor numérico plausível encontrado na página.")
-                resultado = {"fonte": "ERAB", "cota_metros": None, "cota_cm": None, "data_extracao": datetime.now().isoformat(), "qc": "CORROMPIDO"}
-                salvar_no_historico(resultado)
+                cota_metros = valores[-1]
+
+        if cota_metros is not None:
+            resultado = {
+                "fonte": "Tubarão Saneamento (ERAB)",
+                "cota_metros": cota_metros,
+                "cota_cm": cota_metros * 100,
+                "hora_oficial_erab": hora_oficial,
+                "serie_horaria": serie_pontos,
+                "data_extracao": datetime.now().isoformat(),
+                "qc": "VALIDO",
+            }
+            qc = salvar_no_historico(resultado)
+            resultado["qc"] = qc
+
+            with open("tubarao_saneamento_dados.json", "w", encoding="utf-8") as f:
+                json.dump(resultado, f, indent=2, ensure_ascii=False)
+
+            print(f"✅ Cota extraída: {cota_metros:.2f} m ({cota_metros*100:.0f} cm | ERAB {hora_oficial}; QC={qc})")
         else:
-            print("⚠️ Elemento .chartjs-value não encontrado. O site pode ter mudado.")
+            print("⚠️ Nenhum valor numérico plausível encontrado na página.")
+            resultado = {"fonte": "ERAB", "cota_metros": None, "cota_cm": None, "data_extracao": datetime.now().isoformat(), "qc": "CORROMPIDO"}
+            salvar_no_historico(resultado)
 
         browser.close()
+
 
 if __name__ == "__main__":
     coletar_cota()
